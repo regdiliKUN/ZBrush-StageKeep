@@ -1,0 +1,6 @@
+engine/*.exe
+dist/
+__pycache__/
+*.pyc
+*.zsc
+HANDOFF.md

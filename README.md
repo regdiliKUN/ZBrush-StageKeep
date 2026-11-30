@@ -1,0 +1,71 @@
+# 阶段保留 StageKeep · ZBrush 插件
+
+子工具存了 Stager 的起始（Home）和终止（Target）阶段以后，只要做了**镜像并焊接**这类改变点数的操作，两个阶段就会丢失。
+以前只能先复制一份副本保存阶段，焊接完再把阶段拷回去。这个插件把这些步骤全部自动做完：**选中子工具，按一下就好。**
+
+- 支持 **ZBrush 2022.0.5** 和 **ZBrush 2025.0.1**（实测通过）
+- **中文版**（Z插件 → 阶段保留）和 **英文版**（ZPlugin → StageKeep），功能完全一样
+- 除了镜像焊接，DynaMesh、ZRemesher、布尔等会丢阶段的操作也能用（「记住阶段」→ 做操作 →「恢复阶段」）
+- 不需要装 Python：计算程序是一个很小的 exe
+
+> 觉得好用的话，点个 ⭐ Star 支持一下 · If you find it useful, please give it a ⭐ Star!
+
+## 安装
+
+1. 在 [Releases](../../releases) 里下载 zip 并解压。
+2. 关闭 ZBrush，双击 `install.bat`，选 **1 = 中文** 或 **2 = English**。
+   如果没找到 ZBrush，可以这样运行：`install.bat zh "ZBrush 安装文件夹" 2025`。
+3. 打开 ZBrush，按 **Ctrl+Shift+L**，选 `ZStartup\ZPlugs64\StageKeep.txt` 加载一次。以后每次启动都会自动加载。
+4. 在左侧 **Z插件 → 阶段保留** 里使用。
+
+## 用法
+
+| 按钮 | 用法 |
+|---|---|
+| **镜像焊接并保留阶段** | 选中带起始/终止阶段的子工具，按一下 |
+| **记住阶段** / **恢复阶段** | 做 DynaMesh、ZRemesher 等操作之前按「记住」，做完之后按「恢复」 |
+| **怎么用** | 弹出简短说明 |
+
+要求：编辑模式；子工具没有细分级别（ZBrush 自带的镜像并焊接也有这个要求）；已经存了起始和终止两个阶段。
+
+运行时你会看到别的零件闪一下，这是正常现象，结束后它们会精确回到原位。原因见下面的「原理」。
+
+完整说明：[使用说明.md](使用说明.md)
+
+## 原理
+
+1. 插件导出这个子工具的当前位置、起始阶段和终止阶段。
+2. 计算程序算出从当前位置到两个阶段，各自是怎样整体移动、旋转和缩放的。
+3. 拓扑改变后，把这两个变换套到新模型上，重新存成起始和终止阶段。
+
+只做移动、旋转、缩放的阶段可以精确还原。两个阶段之间如果还有形变，插件会提醒你：这种情况只能保留整体的移动部分。
+
+实测得到的 ZBrush Stager 机制（2022 和 2025 一样）：
+- 阶段存的是整体变换。ZBrush 会记住当前停在哪个阶段，Switch Stage 是相对它移动的。
+- 两个阶段都存好以后，脚本再按 Home Stage / Target Stage 不会覆盖，只有拓扑改变后才能重新存。
+- 脚本读不出当前停在哪个阶段。能分清起始和终止的只有 All To Home / All To Target，而它们会让所有带阶段的子工具一起切换。
+  所以插件事先用包围盒记下每个子工具的位置，用完后把变了的子工具各切换一次，让它们精确回到原样。
+
+## 修改 / 构建
+
+```
+build.bat
+```
+
+这一步会生成 `build/{zh,en}/{2025,2022}/StageKeep.txt`，用 Windows 自带的 C# 编译器编译 `engine/StageKeepEngine.exe`，并运行离线测试。需要装 Python 3。
+`tests/make_test.py` 能生成 ZBrush 内的测试场景：两个带阶段的零件，加上 Setup / Check 按钮。
+
+---
+
+## English
+
+**StageKeep** keeps a SubTool's Stager **Home** and **Target** stages through **Mirror And Weld**. Select the SubTool and press one button.
+It also works around any other operation that changes the point count and loses the stages (DynaMesh, ZRemesher, Booleans…). Use **Remember Stages**, do the operation, then **Restore Stages**.
+
+Install: download the zip from Releases and run `install.bat`, choosing **2 = English**. Then, in ZBrush, press **Ctrl+Shift+L** and load `ZStartup\ZPlugs64\StageKeep.txt` once. The buttons are in **ZPlugin > StageKeep**.
+
+Tested on ZBrush 2022.0.5 and 2025.0.1. The English build has the same code as the Chinese build, but it has not been tested in ZBrush.
+
+## License
+
+[MIT](LICENSE)
