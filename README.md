@@ -8,6 +8,9 @@
 - 除了镜像焊接，DynaMesh、ZRemesher、布尔等会丢阶段的操作也能用（「记住阶段」→ 做操作 →「恢复阶段」）
 - 不需要装 Python：计算程序是一个很小的 exe
 
+<!-- GIF 占位 / GIF placeholder：录好后放到 docs/demo.gif，删掉下一行首尾的注释符号即可显示 -->
+<!-- <p align="center"><img src="docs/demo.gif" width="720" alt="demo"></p> -->
+
 > 觉得好用的话，点个 ⭐ Star 支持一下 · If you find it useful, please give it a ⭐ Star!
 
 ## 安装
