@@ -71,4 +71,4 @@ Tested on ZBrush 2022.0.5 and 2025.0.1. The English build has the same code as t
 
 ## License
 
-[MIT](LICENSE)
+[AGPL-3.0](LICENSE)
