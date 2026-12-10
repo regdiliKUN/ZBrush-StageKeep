@@ -1,3 +1,5 @@
+**简体中文** | [English](README.en.md) | [日本語](README.ja.md)
+
 # 阶段保留 StageKeep · ZBrush 插件
 
 子工具存了 Stager 的起始（Home）和终止（Target）阶段以后，只要做了**镜像并焊接**这类改变点数的操作，两个阶段就会丢失。
