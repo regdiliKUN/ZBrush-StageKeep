@@ -6,21 +6,22 @@ rem  - helper program -> C:\ZBStageKeep\StageKeepEngine.exe (+ work folders)
 rem  - plugin source  -> <ZBrush>\ZStartup\ZPlugs64\StageKeep.txt
 rem Then in ZBrush, once: ZScript > Load (Ctrl+Shift+L) > ZStartup\ZPlugs64\StageKeep.txt
 rem Usage: install.bat                                    (asks for language)
-rem        install.bat zh^|en                             (default ZBrush folders)
-rem        install.bat zh^|en "X:\path\ZBrush" 2025^|2022  (custom folder)
+rem        install.bat zh^|en^|ja                           (default ZBrush folders)
+rem        install.bat zh^|en^|ja "X:\path\ZBrush" 2025^|2022  (custom folder)
 rem Close ZBrush before installing: overwriting a loaded plugin breaks its buttons.
 
 set "HERE=%~dp0"
 set "LANG=%~1"
 if "%LANG%"=="" (
-  echo 请选择插件语言 / Choose the plugin language:
+  echo 请选择插件语言 / Choose the plugin language / 言語を選択:
   echo   1 = 中文 ^(Z插件 -^> 阶段保留^)
   echo   2 = English ^(ZPlugin -^> StageKeep^)
-  choice /c 12 /n /t 15 /d 1 /m "1 / 2 : "
-  if errorlevel 2 (set "LANG=en") else (set "LANG=zh")
+  echo   3 = 日本語 ^(Zプラグイン -^> ステージ保持^)
+  choice /c 123 /n /t 15 /d 1 /m "1 / 2 / 3 : "
+  if errorlevel 3 (set "LANG=ja") else if errorlevel 2 (set "LANG=en") else (set "LANG=zh")
 )
-if /i not "%LANG%"=="zh" if /i not "%LANG%"=="en" (
-  echo Unknown language "%LANG%". Use zh or en.
+if /i not "%LANG%"=="zh" if /i not "%LANG%"=="en" if /i not "%LANG%"=="ja" (
+  echo Unknown language "%LANG%". Use zh, en or ja.
   goto done
 )
 
@@ -65,4 +66,5 @@ goto :eof
 echo.
 echo 下一步：打开 ZBrush，按 Ctrl+Shift+L（ZScript ^> Load），选 ZStartup\ZPlugs64\StageKeep.txt 加载一次。
 echo 之后每次启动都会出现在 Z插件 -^> 阶段保留。
+echo 次に ZBrush で Ctrl+Shift+L（ZScript ^> Load）を押し、ZStartup\ZPlugs64\StageKeep.txt を一度読み込んでください（Zプラグイン -^> ステージ保持）。
 if "%~1"=="" pause

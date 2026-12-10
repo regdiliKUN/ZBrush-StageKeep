@@ -6,7 +6,7 @@ Once a SubTool has Stager **Home** and **Target** stages stored, any operation t
 Until now you had to save a copy to keep the stages, weld, then copy the stages back. This plugin does all of that for you: **select the SubTool and press one button.**
 
 - Supports **ZBrush 2022.0.5** and **ZBrush 2025.0.1** (tested)
-- **Chinese build** (Z插件 → 阶段保留) and **English build** (ZPlugin → StageKeep) with identical features
+- **Chinese build** (Z插件 → 阶段保留) **English build** (ZPlugin → StageKeep) and **Japanese build** (Zプラグイン → ステージ保持, added in v1.0.1) with identical features
 - Besides Mirror And Weld, it also works with other operations that lose stages, such as DynaMesh, ZRemesher and Booleans ("Remember Stages" → do the operation → "Restore Stages")
 - No Python needed: the calculation program is a tiny exe
 
@@ -15,7 +15,7 @@ Until now you had to save a copy to keep the stages, weld, then copy the stages 
 ## Installation
 
 1. Download the zip from [Releases](../../releases) and unzip it.
-2. Close ZBrush, double-click `install.bat` and choose **1 = Chinese** or **2 = English**.
+2. Close ZBrush, double-click `install.bat` and choose **1 = Chinese**, **2 = English** or **3 = Japanese**.
    If ZBrush is not found, run it like this: `install.bat en "ZBrush installation folder" 2025`.
 3. Open ZBrush, press **Ctrl+Shift+L** and load `ZStartup\ZPlugs64\StageKeep.txt` once. From then on it loads automatically at every start.
 4. Use it from **ZPlugin → StageKeep** on the left.
@@ -54,7 +54,7 @@ How ZBrush Stager works, as found by testing (same in 2022 and 2025):
 build.bat
 ```
 
-This generates `build/{zh,en}/{2025,2022}/StageKeep.txt`, compiles `engine/StageKeepEngine.exe` with the C# compiler that comes with Windows, and runs the offline tests. Python 3 is required.
+This generates `build/{zh,en,ja}/{2025,2022}/StageKeep.txt`, compiles `engine/StageKeepEngine.exe` with the C# compiler that comes with Windows, and runs the offline tests. Python 3 is required.
 `tests/make_test.py` generates a test scene inside ZBrush: two parts with stages, plus Setup / Check buttons.
 
 Tested on ZBrush 2022.0.5 and 2025.0.1. The English build has the same code as the Chinese build, but it has not been tested in ZBrush.

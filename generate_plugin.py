@@ -5,7 +5,7 @@
 ZScript 编译器会丢掉非 ASCII 字面量，所以 .txt 必须是纯 ASCII，
 中文在运行时用 [StrFromAsc, UTF-8字节] 拼出来。改文字就改 TEXT 字典
 （每项 = (English, 中文)），然后运行:  python generate_plugin.py
-输出: build/{zh,en}/{2025,2022}/StageKeep.txt
+输出: build/{zh,en,ja}/{2025,2022}/StageKeep.txt
 ZScript 字符串上限 255 字节，中文每字 3 字节，一条提示别超过约 75 个汉字。
 
 做法（当前子工具 S）:
@@ -88,6 +88,44 @@ TEXT = {
                 "要求：编辑模式、没有细分级别、已存起始和终止两个阶段。"),
 }
 
+# 日本語（キーは TEXT と同じ）
+JA = {
+    "L_PAL":   "ステージ保持",
+    "L_WELD":  "ミラー溶接でステージ保持",
+    "L_SAVE":  "ステージを記憶",
+    "L_LOAD":  "ステージを復元",
+    "L_HELP":  "使い方",
+    "T_WELD":  "Home/Target ステージのあるサブツールを選んで押すだけ。ミラーして溶接し、両方のステージを残します。",
+    "T_SAVE":  "ステージが消える他の操作（DynaMesh、ZRemesher、ブーリアンなど）の前に、まずこれを押します。",
+    "T_LOAD":  "操作が終わったらこれを押すと、新しいメッシュにステージを戻します。",
+    "T_HELP":  "簡単な説明。",
+    "M_OK":    "OK",
+    "M_YES":   "そのまま溶接",
+    "M_NO":    "キャンセル",
+    "M_EDIT":  "先に Edit モード（T キー）にしてサブツールを選んでください。",
+    "M_MISS":  "次の ZBrush ボタンが見つからないため実行できません：",
+    "M_NOENG": "計算プログラム C:/ZBStageKeep/StageKeepEngine.exe が見つかりません。install.bat を再実行してください。",
+    "M_SDIV":  "このサブツールにはサブディビジョンレベルがあります。先に削除してください（Geometry → Del Lower / Del Higher）。",
+    "M_NOSTG": "このサブツールには Home と Target の両方のステージがないため、保持するものがありません。",
+    "M_NOSTGW": "このサブツールには両方のステージがありません。そのままミラーして溶接しますか？",
+    "M_SAVED": "ステージを記憶しました。トポロジーを変える操作をしてから「ステージを復元」を押してください。途中でこのサブツールを動かさないで。",
+    "M_SAVEF": "ステージの読み取りに失敗しました（括弧内はコード）。溶接していません。",
+    "M_NOREC": "このサブツールのステージ記録がありません。メッシュを変える前に「ステージを記憶」を押してください。",
+    "M_NOWELD": "このサブツールでは Mirror And Weld が使えません（ボタン無効）。モデルは変更していません。",
+    "M_DONE":  "完了！Home と Target ステージを戻しました。Switch Stage で切り替えて確認できます。",
+    "M_DONEW": "完了！ミラーして溶接し、Home と Target ステージを保持しました。Switch Stage で確認できます。",
+    "M_DEF":   "注意：このサブツールの 2 つのステージ間には移動だけでなく変形もあります。全体の移動・回転・拡大縮小だけを保持しました。",
+    "M_FAIL":  "ステージの復元に失敗しました。コード：",
+    "M_FAIL2": "メッシュは変わりましたがステージは書き戻せていません。Ctrl+Z で元に戻せます。",
+    "M_SWF":   "ステージは書き戻しましたが Switch Stage がまだ使えません。このサブツールを確認してください。",
+    "M_WORK":  "ステージ保持を処理中...",
+    "M_HELP1": "【ミラー溶接でステージ保持】ステージのあるサブツールを選んで一度押せば完了。",
+    "M_HELP2": "【記憶/復元】ステージが消える他の操作（DynaMesh、ZRemesher など）：先に記憶、操作後に復元を押します。",
+    "M_HELP3": "条件：Edit モード、サブディビジョンなし、Home と Target の両ステージが保存済み。",
+}
+assert set(JA) == set(TEXT), set(JA) ^ set(TEXT)
+
+
 def strmerge_chain(var, text):
     """中文 text -> 若干行 [VarSet,var,[StrMerge,...]]，每个 StrMerge 不超过 10 个参数。"""
     bs = list(text.encode("utf-8"))
@@ -105,6 +143,8 @@ def strmerge_chain(var, text):
 
 def text_lines(var, lang):
     en, zh = TEXT[var]
+    if lang == "ja":
+        return strmerge_chain(var, JA[var]) if not JA[var].isascii() else ['[VarSet,%s,"%s"]' % (var, JA[var])]
     if lang == "en":
         en.encode("ascii")
         assert '"' not in en and len(en) < 250, var
@@ -542,7 +582,7 @@ BODY = r'''
 
 
 def main():
-    for lang in ("zh", "en"):
+    for lang in ("zh", "en", "ja"):
         for ver in ("2025", "2022"):
             d = os.path.join(HERE, "build", lang, ver)
             os.makedirs(d, exist_ok=True)

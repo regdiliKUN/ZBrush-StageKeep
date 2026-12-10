@@ -6,7 +6,7 @@
 以前只能先复制一份副本保存阶段，焊接完再把阶段拷回去。这个插件把这些步骤全部自动做完：**选中子工具，按一下就好。**
 
 - 支持 **ZBrush 2022.0.5** 和 **ZBrush 2025.0.1**（实测通过）
-- **中文版**（Z插件 → 阶段保留）和 **英文版**（ZPlugin → StageKeep），功能完全一样
+- **中文版**（Z插件 → 阶段保留）、**英文版**（ZPlugin → StageKeep）和 **日文版**（Zプラグイン → ステージ保持，v1.0.1 新增），功能完全一样
 - 除了镜像焊接，DynaMesh、ZRemesher、布尔等会丢阶段的操作也能用（「记住阶段」→ 做操作 →「恢复阶段」）
 - 不需要装 Python：计算程序是一个很小的 exe
 
@@ -18,7 +18,7 @@
 ## 安装
 
 1. 在 [Releases](../../releases) 里下载 zip 并解压。
-2. 关闭 ZBrush，双击 `install.bat`，选 **1 = 中文** 或 **2 = English**。
+2. 关闭 ZBrush，双击 `install.bat`，选 **1 = 中文**、**2 = English** 或 **3 = 日本語**。
    如果没找到 ZBrush，可以这样运行：`install.bat zh "ZBrush 安装文件夹" 2025`。
 3. 打开 ZBrush，按 **Ctrl+Shift+L**，选 `ZStartup\ZPlugs64\StageKeep.txt` 加载一次。以后每次启动都会自动加载。
 4. 在左侧 **Z插件 → 阶段保留** 里使用。
@@ -57,7 +57,7 @@
 build.bat
 ```
 
-这一步会生成 `build/{zh,en}/{2025,2022}/StageKeep.txt`，用 Windows 自带的 C# 编译器编译 `engine/StageKeepEngine.exe`，并运行离线测试。需要装 Python 3。
+这一步会生成 `build/{zh,en,ja}/{2025,2022}/StageKeep.txt`，用 Windows 自带的 C# 编译器编译 `engine/StageKeepEngine.exe`，并运行离线测试。需要装 Python 3。
 `tests/make_test.py` 能生成 ZBrush 内的测试场景：两个带阶段的零件，加上 Setup / Check 按钮。
 
 ---
@@ -69,7 +69,7 @@ It also works around any other operation that changes the point count and loses 
 
 Install: download the zip from Releases and run `install.bat`, choosing **2 = English**. Then, in ZBrush, press **Ctrl+Shift+L** and load `ZStartup\ZPlugs64\StageKeep.txt` once. The buttons are in **ZPlugin > StageKeep**.
 
-Tested on ZBrush 2022.0.5 and 2025.0.1. The English build has the same code as the Chinese build, but it has not been tested in ZBrush.
+Tested on ZBrush 2022.0.5 and 2025.0.1. The English build has the same code as the Chinese build, but it has not been tested in ZBrush. A Japanese build (option 3) was added in v1.0.1.
 
 ## License
 

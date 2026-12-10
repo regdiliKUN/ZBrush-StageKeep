@@ -6,7 +6,7 @@
 これまではコピーを作ってステージを保存し、溶接後にステージを書き戻すしかありませんでした。このプラグインはその手順をすべて自動で行います：**サブツールを選んで、ボタンを押すだけ。**
 
 - **ZBrush 2022.0.5** と **ZBrush 2025.0.1** に対応（実機確認済み）
-- **中国語版**（Z插件 → 阶段保留）と **英語版**（ZPlugin → StageKeep）があり、機能はまったく同じです。日本語 UI の ZBrush でも英語版を使えます
+- **中国語版**（Z插件 → 阶段保留）、**英語版**（ZPlugin → StageKeep）、**日本語版**（Zプラグイン → ステージ保持、v1.0.1 で追加）があり、機能はまったく同じです
 - Mirror And Weld 以外にも、DynaMesh・ZRemesher・ブーリアンなどステージが消える操作に使えます（「ステージを記憶」→ 操作 →「ステージを復元」）
 - Python 不要：計算プログラムは小さな exe です
 
@@ -15,17 +15,17 @@
 ## インストール
 
 1. [Releases](../../releases) から zip をダウンロードして解凍します。
-2. ZBrush を閉じ、`install.bat` をダブルクリックして **1 = 中国語** か **2 = 英語** を選びます。
+2. ZBrush を閉じ、`install.bat` をダブルクリックして **3 = 日本語** を選びます（1 = 中国語、2 = 英語）。
    ZBrush が見つからない場合は、次のように実行します：`install.bat en "ZBrush のインストールフォルダ" 2025`。
 3. ZBrush を開き、**Ctrl+Shift+L** を押して `ZStartup\ZPlugs64\StageKeep.txt` を一度読み込みます。以後は起動するたびに自動で読み込まれます。
-4. 左側の **ZPlugin → StageKeep** から使います。
+4. 左側の **Zプラグイン → ステージ保持**（英語版は ZPlugin → StageKeep）から使います。
 
 ## 使い方
 
 | ボタン | 使い方 |
 |---|---|
-| **Mirror And Weld Keep Stages**（ミラー溶接してステージ保持） | Home/Target ステージを持つサブツールを選んで押す |
-| **Remember Stages** / **Restore Stages**（記憶 / 復元） | DynaMesh・ZRemesher などの前に「記憶」、終わったら「復元」 |
+| **ミラー溶接でステージ保持**（Mirror And Weld Keep Stages） | Home/Target ステージを持つサブツールを選んで押す |
+| **ステージを記憶** / **ステージを復元**（Remember / Restore Stages） | DynaMesh・ZRemesher などの前に「記憶」、終わったら「復元」 |
 | **How To Use** | 簡単な説明を表示 |
 
 条件：Edit モード、サブツールにサブディビジョンレベルがないこと（ZBrush 標準の Mirror And Weld も同じ条件です）、Home と Target の両ステージが保存済みであること。
@@ -54,7 +54,7 @@
 build.bat
 ```
 
-`build/{zh,en}/{2025,2022}/StageKeep.txt` を生成し、Windows 付属の C# コンパイラで `engine/StageKeepEngine.exe` をビルドして、オフラインテストを実行します。Python 3 が必要です。
+`build/{zh,en,ja}/{2025,2022}/StageKeep.txt` を生成し、Windows 付属の C# コンパイラで `engine/StageKeepEngine.exe` をビルドして、オフラインテストを実行します。Python 3 が必要です。
 `tests/make_test.py` は ZBrush 内のテストシーン（ステージ付きパーツ 2 つと Setup / Check ボタン）を生成します。
 
 ZBrush 2022.0.5 と 2025.0.1 で確認済み。英語版は中国語版と同じコードですが、ZBrush での実機テストはしていません。
