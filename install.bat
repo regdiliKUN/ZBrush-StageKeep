@@ -1,5 +1,12 @@
 @echo off
 chcp 65001 >nul
+rem Re-run in a fresh cmd that reads this file as UTF-8 from the start; switching the code page
+rem mid-file makes cmd lose its place after printing non-ASCII text (stray "is not recognized" errors).
+if not "%ZB_UTF8_RUN%"=="1" (
+  set "ZB_UTF8_RUN=1"
+  cmd /d /c call "%~f0" %*
+  exit /b
+)
 setlocal
 rem StageKeep installer.
 rem  - helper program -> C:\ZBStageKeep\StageKeepEngine.exe (+ work folders)
@@ -63,8 +70,11 @@ set "FOUND=1"
 goto :eof
 
 :done
-echo.
-echo 下一步：打开 ZBrush，按 Ctrl+Shift+L（ZScript ^> Load），选 ZStartup\ZPlugs64\StageKeep.txt 加载一次。
-echo 之后每次启动都会出现在 Z插件 -^> 阶段保留。
-echo 次に ZBrush で Ctrl+Shift+L（ZScript ^> Load）を押し、ZStartup\ZPlugs64\StageKeep.txt を一度読み込んでください（Zプラグイン -^> ステージ保持）。
+rem One block: cmd reads it whole before printing (avoids the chcp 65001 re-read bug after UTF-8 output)
+(
+  echo.
+  echo 下一步：打开 ZBrush，按 Ctrl+Shift+L（ZScript ^> Load），选 ZStartup\ZPlugs64\StageKeep.txt 加载一次。
+  echo 之后每次启动都会出现在 Z插件 -^> 阶段保留。
+  echo 次に ZBrush で Ctrl+Shift+L（ZScript ^> Load）を押し、ZStartup\ZPlugs64\StageKeep.txt を一度読み込んでください（Zプラグイン -^> ステージ保持）。
+)
 if "%~1"=="" pause

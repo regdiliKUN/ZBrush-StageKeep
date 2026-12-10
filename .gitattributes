@@ -1,0 +1,2 @@
+# keep Windows line endings for the installer (cmd misreads LF-only UTF-8 batch files)
+*.bat text eol=crlf
