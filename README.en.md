@@ -32,6 +32,8 @@ Requirements: Edit mode; the SubTool has no subdivision levels (ZBrush's own Mir
 
 While it runs you will see other parts flicker briefly. This is normal; they return exactly to their original place at the end. The reason is explained in "How it works" below.
 
+**Works on the Target stage too (v1.1.0)**: ZBrush's Mirror And Weld always mirrors across the world X=0 plane, so welding while the model sits on a rotated Target stage mirrors it to the wrong place and the stages break. When the SubTool is on Target, the plugin now switches to Home, welds there, then switches back. If the SubTool was moved after the stages were stored, it does not weld and asks you to go to Home or store the stages again. Keep the half you sculpt on the -X side (ZBrush keeps -X).
+
 Full guide: [使用说明.md](使用说明.md) (Chinese)
 
 ## How it works

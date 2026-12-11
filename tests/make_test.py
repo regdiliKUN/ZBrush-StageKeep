@@ -234,6 +234,10 @@ def check():
     for key, want in exp.items():
         path = ROOT + "check/" + key + ".obj"
         if not os.path.exists(path):
+            # ZBrush 2025 sometimes reports the SubTool name with a trailing dot ("PartA.")
+            name, _, suffix = key.partition("_")
+            path = ROOT + "check/" + name + "._" + suffix + ".obj"
+        if not os.path.exists(path):
             print(key, "MISSING"); ok = False; continue
         got = read_verts(path)
         # ZBrush may export in its own scale/offset: compare after normalising with the matching file

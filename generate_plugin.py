@@ -71,6 +71,8 @@ TEXT = {
                 "完成！起始和终止阶段都已装回，可以按 Switch Stage 切换检查。"),
     "M_DONEW": ("Done. Mirrored and welded, both stages kept. Use Switch Stage to check.",
                 "完成！已镜像并焊接，起始和终止阶段都保留了，可以按 Switch Stage 切换检查。"),
+    "M_MOVEDW": ("This SubTool was moved after its stages were stored, so it is on neither stage. Mirror And Weld needs the Home stage: store the stages again, or Switch Stage to Home, then press this again. Nothing was changed.",
+                 "这个子工具存完阶段后被挪动过，现在不在起始也不在终止位置。镜像焊接要在起始位置做：请重新存阶段，或切到起始阶段后再按。模型没有改动。"),
     "M_DEF":   ("Note: the two stages of this SubTool also change its shape. Only the move / rotate / scale was kept.",
                 "注意：这个子工具的两个阶段之间不只是移动，还有形变。插件只保留了整体的移动、旋转和缩放。"),
     "M_FAIL":  ("Restoring the stages failed. Code: ",
@@ -114,6 +116,7 @@ JA = {
     "M_NOWELD": "このサブツールでは Mirror And Weld が使えません（ボタン無効）。モデルは変更していません。",
     "M_DONE":  "完了！Home と Target ステージを戻しました。Switch Stage で切り替えて確認できます。",
     "M_DONEW": "完了！ミラーして溶接し、Home と Target ステージを保持しました。Switch Stage で確認できます。",
+    "M_MOVEDW": "ステージ保存後に動かされ、どちらのステージにもありません。Home に切り替えるかステージを保存し直してから押してください。変更していません。",
     "M_DEF":   "注意：このサブツールの 2 つのステージ間には移動だけでなく変形もあります。全体の移動・回転・拡大縮小だけを保持しました。",
     "M_FAIL":  "ステージの復元に失敗しました。コード：",
     "M_FAIL2": "メッシュは変わりましたがステージは書き戻せていません。Ctrl+Z で元に戻せます。",
@@ -162,7 +165,7 @@ def build(ver, lang):
     w("// Helper: %sStageKeepEngine.exe reads job.txt, writes report.txt." % BASE)
     w("[IConfig,%s]" % ver)
     nums = ["SKIDX", "SKRES", "SKVC", "SKI", "SKST", "SKOFF", "SKLEN", "SKANS", "SKMISS",
-            "SKOK", "SKDEF", "SKN", "SKJ", "SKRET", "SKV1", "SKV2", "SKV3", "SKV4", "SKV5", "SKV6", "SKSAME", "SKTOL", "SKMOVED", "SKQUD", "SKTRI", "SKMRG", "SKGRP", "SKT2Q", "SKIWELD", "SKSOLO"]
+            "SKOK", "SKDEF", "SKN", "SKJ", "SKRET", "SKV1", "SKV2", "SKV3", "SKV4", "SKV5", "SKV6", "SKSAME", "SKTOL", "SKMOVED", "SKQUD", "SKTRI", "SKMRG", "SKGRP", "SKT2Q", "SKIWELD", "SKSOLO", "SKH1", "SKH2", "SKH3", "SKH4", "SKH5", "SKH6"]
     for n in nums:
         w("[VarDef,%s,0]" % n)
     w("[VarDef,SKSTAT(256)]")
@@ -170,7 +173,7 @@ def build(ver, lang):
         w("[VarDef,SKB%s(256)]" % arr)
     strs = ["SKPAL", "SKMSG", "SKNL", "SKLINE", "SKNAME", "SKTMP", "SKCODE", "SKFILE", "SKMISSTXT",
             "SKB1", "SKB2", "SKB3", "SKB4", "SKBASE", "SKENG", "SKJOB", "SKREP",
-            "SKCUR", "SKHOME", "SKTARG", "SKWELD", "SKOUTH", "SKOUTT", "SKMODE", "SKPOSE", "SKOTH", "SKPRB"]
+            "SKCUR", "SKHOME", "SKTARG", "SKWELD", "SKOUTH", "SKOUTT", "SKMODE", "SKPOSE", "SKOTH", "SKPRB", "SKWHERE"]
     for s in strs:
         w('[VarDef,%s,""]' % s)
     w('[VarSet,SKBASE,"%s"]' % BASE)
@@ -347,6 +350,19 @@ BODY = r'''
   [If,(SKV6-SKBF(SKJ))*(SKV6-SKBF(SKJ))>(SKTOL*SKTOL),[VarSet,SKSAME,0]]
 ]
 
+// SKSAME = 1 when SKV1..SKV6 match the Home box SKH1..SKH6
+[RoutineDef,SKBoxHome,
+  [VarSet,SKTOL,(SKH4-SKH1)+(SKH5-SKH2)+(SKH6-SKH3)]
+  [VarSet,SKTOL,(SKTOL*0.0001)+0.000001]
+  [VarSet,SKSAME,1]
+  [If,(SKV1-SKH1)*(SKV1-SKH1)>(SKTOL*SKTOL),[VarSet,SKSAME,0]]
+  [If,(SKV2-SKH2)*(SKV2-SKH2)>(SKTOL*SKTOL),[VarSet,SKSAME,0]]
+  [If,(SKV3-SKH3)*(SKV3-SKH3)>(SKTOL*SKTOL),[VarSet,SKSAME,0]]
+  [If,(SKV4-SKH4)*(SKV4-SKH4)>(SKTOL*SKTOL),[VarSet,SKSAME,0]]
+  [If,(SKV5-SKH5)*(SKV5-SKH5)>(SKTOL*SKTOL),[VarSet,SKSAME,0]]
+  [If,(SKV6-SKH6)*(SKV6-SKH6)>(SKTOL*SKTOL),[VarSet,SKSAME,0]]
+]
+
 // SKOK = 1 when home/target of SubTool SKIDX were exported and every SubTool is back
 // where it was.
 // ZBrush cannot report which stage a SubTool is on, so this uses All To Home / All To
@@ -372,6 +388,8 @@ BODY = r'''
   [IPress,"Tool:SubTool:All To Home"]
   [SubToolSelect,SKIDX]
   [VarSet,SKTMP,#SKHOME][RoutineCall,SKExport]
+  [RoutineCall,SKBox]
+  [VarSet,SKH1,SKV1][VarSet,SKH2,SKV2][VarSet,SKH3,SKV3][VarSet,SKH4,SKV4][VarSet,SKH5,SKV5][VarSet,SKH6,SKV6]
   [IPress,"Tool:SubTool:All To Target"]
   [SubToolSelect,SKIDX]
   [VarSet,SKTMP,#SKTARG][RoutineCall,SKExport]
@@ -495,11 +513,43 @@ BODY = r'''
       [RoutineCall,SKRemember]
       [If,(SKOK=1),
         [NoteBar,#M_WORK,0.5]
+        // Mirror And Weld mirrors across the world X=0 plane. On a Target that was rotated
+        // or moved sideways the model's own middle is no longer there, so always weld at
+        // Home: put the Home points on the mesh (same topology), weld, restore, go back.
+        // Home is reached with ZBrush's own Switch Stage (importing the points would leave
+        // ZBrush's "current stage" wrong). SKH1..6 = box on Home, read by SKRemember.
         [SubToolSelect,SKIDX]
-        [IPress,"Tool:Geometry:Mirror And Weld"]
-        [RoutineCall,SKRestore]
-        [NoteBar,"",1]
-        [If,(SKOK=1),[VarSet,SKTMP,#M_DONEW][RoutineCall,SKShowDone]]
+        [VarSet,SKWHERE,"H"]
+        [RoutineCall,SKBox][RoutineCall,SKBoxHome]
+        [If,(SKSAME=0),
+          [IPress,"Tool:Geometry:Switch Stage"]
+          [RoutineCall,SKBox][RoutineCall,SKBoxHome]
+          [If,(SKSAME=1),
+            [VarSet,SKWHERE,"T"]
+            // the engine measures the welded mesh against cur: it is on Home now
+            [RoutineCall,SKSoloOn]
+            [VarSet,SKTMP,#SKCUR][RoutineCall,SKExport]
+            [RoutineCall,SKSoloOff]
+          ,
+            // moved after the stages were stored: put it back and stop
+            [VarSet,SKWHERE,"N"]
+            [IPress,"Tool:Geometry:Switch Stage"]
+          ]
+        ]
+        [If,([StrFind,"N",#SKWHERE]=0),
+          [NoteBar,"",1]
+          [VarSet,SKMSG,#M_MOVEDW][RoutineCall,SKNote]
+        ,
+          [SubToolSelect,SKIDX]
+          [IPress,"Tool:Geometry:Mirror And Weld"]
+          [RoutineCall,SKRestore]
+          // restore leaves it on Home (stored last); the user was on Target -> back there
+          [If,(SKOK=1)&&([StrFind,"T",#SKWHERE]=0),
+            [If,[IsEnabled,"Tool:Geometry:Switch Stage"],[IPress,"Tool:Geometry:Switch Stage"]]
+          ]
+          [NoteBar,"",1]
+          [If,(SKOK=1),[VarSet,SKTMP,#M_DONEW][RoutineCall,SKShowDone]]
+        ]
       ,
         [NoteBar,"",1]
         [VarSet,SKMSG,[StrMerge,#M_SAVEF," (",#SKCODE,")"]][RoutineCall,SKNote]
