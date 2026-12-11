@@ -32,7 +32,8 @@ def rot(axis, ang):
 
 POSE = {"home": (np.eye(3), np.zeros(3)),
         "target": (rot((0.3, 1, 0.2), 1.1), np.array([2.6, 1.2, -1.8])),
-        "target2": (np.eye(3), np.array([0.0, 1.5, -1.0]))}
+        "target2": (np.eye(3), np.array([0.0, 1.5, -1.0])),
+        "p3": (rot((0, 0, 1), 0.5), np.array([-1.5, 0.5, 1.0]))}
 
 
 def half(nu=20, nv=20):
@@ -234,6 +235,8 @@ TEST2 = r'''
     [VarSet,ZQLINE,[StrMerge,"  divided sdiv=",[IGet,"Tool:Geometry:SDiv"],"/",[IGetMax,"Tool:Geometry:SDiv"]]][RoutineCall,ZQLog]
   ]
   [If,([StrFind,"halfmv",#ZQEXTRA]=0),[ISet,"Tool:Deformation:Offset",50]]
+  [If,([StrFind,"halfp3",#ZQEXTRA]=0),[VarSet,ZQLINE,"C:/SKZR/in/halfP3/Blob.obj"][RoutineCall,ZQImp]]
+  [If,([StrFind,"halfrot",#ZQEXTRA]=0),[If,[IExists,"Tool:Deformation:Rotate"],[ISet,"Tool:Deformation:Rotate",30]]]
   [If,([StrFind,"move",#ZQEXTRA]=0),
     [ISet,"Tool:Deformation:Offset",50]
   ]
@@ -469,6 +472,83 @@ def make(cases=None, ver="2025"):
     print("kit written", len(V), "verts,", len(txt), "bytes")
 
 
+# round 8: SubTool on neither stage -> the plugin must not weld and must say so (M_MOVEDW).
+# halfp3 = after the stages, the points are put at a third pose by Import (stage records untouched);
+# halfrot = Deformation Rotate 30 after the stages. Last case shows the real Chinese dialog.
+CASES8 = [
+    ("n1_H_p3_plug",   "H", "halfp3",  "weld", 2, 0),
+    ("n2_T_p3_plug",   "T", "halfp3",  "weld", 2, 0),
+    ("n3_H_rot_plug",  "H", "halfrot", "weld", 2, 0),
+    ("n4_T_rot_plug",  "T", "halfrot", "weld", 2, 0),
+    ("n5_T_p3_dialog", "T", "halfp3",  "weld", 2, 1),
+]
+NOTE_REAL = '''[RoutineDef,SKNote,
+  [VarSet,ZQLINE,[StrMerge,"  NOTE: ",#SKMSG]][RoutineCall,ZQLog]
+  [If,(ZQREAL=1),
+    [NoteIButton,#M_OK,,,,,,,,,0xffffff,,,]
+    [VarSet,SKANS,[Note,#SKMSG,,,0x1f1f1f,,600,,,,,,]]
+  ,
+    [VarSet,SKANS,1]
+  ]
+]'''
+
+
+ASK_OLD = '''[RoutineDef,SKAsk,
+  [NoteIButton,#M_YES,,,,,,,,,0xffffff,,,]
+  [NoteIButton,#M_NO,,,,,,,,,0xffffff,,,]
+  [VarSet,SKANS,[Note,#SKMSG,,,0x1f1f1f,,600,,,,,,]]
+]'''
+ASK_NEW = '''[RoutineDef,SKAsk,
+  [VarSet,ZQLINE,[StrMerge,"  ASK: ",#SKMSG]][RoutineCall,ZQLog]
+  [If,(ZQREAL=1),
+    [NoteIButton,#M_YES,,,,,,,,,0xffffff,,,]
+    [NoteIButton,#M_NO,,,,,,,,,0xffffff,,,]
+    [VarSet,SKANS,[Note,#SKMSG,,,0x1f1f1f,,600,,,,,,]]
+  ,
+    [VarSet,SKANS,ZQANS]
+  ]
+  [VarSet,ZQLINE,[StrMerge,"  answer=",SKANS]][RoutineCall,ZQLog]
+]'''
+# round 9: center-plane check. case: name, start, extra, op, plugin, real dialog, answer (1 weld anyway / 2 cancel)
+CASES9 = [
+    ("p1_H_p3_cancel",   "H", "halfp3",  "weld", 2, 0, 2),
+    ("p2_T_rot_cancel",  "T", "halfrot", "weld", 2, 0, 2),
+    ("p3_H_ok",          "H", "half",    "weld", 2, 0, 2),
+    ("p4_T_ok",          "T", "half",    "weld", 2, 0, 2),
+    ("p5_H_p3_anyway",   "H", "halfp3",  "weld", 2, 0, 1),
+    ("p6_H_closed",      "H", "none",    "weld", 2, 0, 2),
+    ("p7_T_p3_dialog",   "T", "halfp3",  "weld", 2, 1, 2),
+]
+
+
+def make8(ver="2025", lang="zh", cases=None):
+    V, F = blob(40, 20)
+    write_obj(os.path.join(KIT, "in", "Blob.obj"), apply("home", V), F)
+    write_obj(os.path.join(KIT, "in", "target", "Blob.obj"), apply("target", V), F)
+    Vh, Fh = half()
+    write_obj(os.path.join(KIT, "in", "half", "Blob.obj"), apply("home", Vh), Fh)
+    write_obj(os.path.join(KIT, "in", "halfT", "Blob.obj"), apply("target", Vh), Fh)
+    write_obj(os.path.join(KIT, "in", "halfP3", "Blob.obj"), apply("p3", Vh), Fh)
+    src = gp.build(ver, lang).replace("__VER__", ver)
+    src = src.split("// ------------------------------------------------------------------ UI")[0]
+    assert NOTE_OLD in src
+    src = src.replace(NOTE_OLD, NOTE_REAL)
+    if cases:
+        assert ASK_OLD in src
+        src = src.replace(ASK_OLD, ASK_NEW)
+        lines = ['  [VarSet,ZQCN,"%s"][VarSet,ZQSTART,"%s"][VarSet,ZQEXTRA,"%s"][VarSet,ZQOP,"%s"][VarSet,ZQPLUG,%d][VarSet,ZQREAL,%d][VarSet,ZQANS,%d][RoutineCall,ZQCase]'
+                 % c for c in cases]
+    else:
+        lines = ['  [VarSet,ZQCN,"%s"][VarSet,ZQSTART,"%s"][VarSet,ZQEXTRA,"%s"][VarSet,ZQOP,"%s"][VarSet,ZQPLUG,%d][VarSet,ZQREAL,%d][RoutineCall,ZQCase]'
+                 % c for c in CASES8]
+    txt = (TEST + "[VarDef,ZQREAL,0][VarDef,ZQANS,2]\n" + src + TEST2.replace("__CASES__", "\n".join(lines))).replace("__VER__", ver)
+    txt.encode("ascii")
+    assert txt.count("[") == txt.count("]")
+    with open(os.path.join(KIT, "zz_SKZR.txt"), "w", encoding="ascii", newline="\r\n") as f:
+        f.write(txt)
+    print("kit8 written", len(txt), "bytes")
+
+
 def make7(ver="2025"):
     V, F = blob(40, 20)
     Vh, Fh = half()
@@ -541,7 +621,7 @@ def check5():
     from scipy.spatial import cKDTree
     Vd, _ = half()
     refs = {"HOME_full": np.vstack([Vd, mirx(Vd)]), "HOME_half": Vd}
-    for p in ("target", "target2"):
+    for p in ("target", "target2", "p3"):
         H = apply(p, Vd)
         refs[p.upper() + "_full"] = apply(p, np.vstack([Vd, mirx(Vd)]))
         refs[p.upper() + "_half"] = H
@@ -566,6 +646,10 @@ if __name__ == "__main__":
         make(CASES5, sys.argv[2] if len(sys.argv) > 2 else "2025"); sys.exit()
     if sys.argv[1] == "make6":
         make(CASES6, sys.argv[2] if len(sys.argv) > 2 else "2025"); sys.exit()
+    if sys.argv[1] == "make9":
+        make8(sys.argv[2] if len(sys.argv) > 2 else "2025", "zh", CASES9); sys.exit()
+    if sys.argv[1] == "make8":
+        make8(sys.argv[2] if len(sys.argv) > 2 else "2025"); sys.exit()
     if sys.argv[1] == "make7":
         make7(sys.argv[2] if len(sys.argv) > 2 else "2025"); sys.exit()
     if sys.argv[1] == "check7":

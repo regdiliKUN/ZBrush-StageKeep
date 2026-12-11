@@ -73,6 +73,8 @@ TEXT = {
                 "完成！已镜像并焊接，起始和终止阶段都保留了，可以按 Switch Stage 切换检查。"),
     "M_MOVEDW": ("This SubTool was moved after its stages were stored, so it is on neither stage. Mirror And Weld needs the Home stage: store the stages again, or Switch Stage to Home, then press this again. Nothing was changed.",
                  "这个子工具存完阶段后被挪动过，现在不在起始也不在终止位置。镜像焊接要在起始位置做：请重新存阶段，或切到起始阶段后再按。模型没有改动。"),
+    "M_OFFMID": ("Warning: at the Home stage the open edge of this SubTool is not on the center plane (moved after the stages were stored?). The mirror will not line up. Better: move it back and store the stages again.",
+                 "注意：起始位置时模型的开口不在中线上（可能存完阶段后挪动过），镜像会错位、焊不上。建议摆回中线后重新存阶段。"),
     "M_DEF":   ("Note: the two stages of this SubTool also change its shape. Only the move / rotate / scale was kept.",
                 "注意：这个子工具的两个阶段之间不只是移动，还有形变。插件只保留了整体的移动、旋转和缩放。"),
     "M_FAIL":  ("Restoring the stages failed. Code: ",
@@ -117,6 +119,7 @@ JA = {
     "M_DONE":  "完了！Home と Target ステージを戻しました。Switch Stage で切り替えて確認できます。",
     "M_DONEW": "完了！ミラーして溶接し、Home と Target ステージを保持しました。Switch Stage で確認できます。",
     "M_MOVEDW": "ステージ保存後に動かされ、どちらのステージにもありません。Home に切り替えるかステージを保存し直してから押してください。変更していません。",
+    "M_OFFMID": "注意：Home で開口部が中心面にありません（ステージ保存後に動かした？）。ミラーがずれて溶接できません。中心に戻してステージを保存し直してください。",
     "M_DEF":   "注意：このサブツールの 2 つのステージ間には移動だけでなく変形もあります。全体の移動・回転・拡大縮小だけを保持しました。",
     "M_FAIL":  "ステージの復元に失敗しました。コード：",
     "M_FAIL2": "メッシュは変わりましたがステージは書き戻せていません。Ctrl+Z で元に戻せます。",
@@ -201,6 +204,13 @@ BODY = r'''
 // ------------------------------------------------------------------ helpers
 [RoutineDef,SKNote,
   [NoteIButton,#M_OK,,,,,,,,,0xffffff,,,]
+  [VarSet,SKANS,[Note,#SKMSG,,,0x1f1f1f,,600,,,,,,]]
+]
+
+// question with Weld anyway / Cancel -> SKANS = 1 for Weld anyway
+[RoutineDef,SKAsk,
+  [NoteIButton,#M_YES,,,,,,,,,0xffffff,,,]
+  [NoteIButton,#M_NO,,,,,,,,,0xffffff,,,]
   [VarSet,SKANS,[Note,#SKMSG,,,0x1f1f1f,,600,,,,,,]]
 ]
 
@@ -518,37 +528,47 @@ BODY = r'''
         // Home: put the Home points on the mesh (same topology), weld, restore, go back.
         // Home is reached with ZBrush's own Switch Stage (importing the points would leave
         // ZBrush's "current stage" wrong). SKH1..6 = box on Home, read by SKRemember.
-        [SubToolSelect,SKIDX]
-        [VarSet,SKWHERE,"H"]
-        [RoutineCall,SKBox][RoutineCall,SKBoxHome]
-        [If,(SKSAME=0),
-          [IPress,"Tool:Geometry:Switch Stage"]
-          [RoutineCall,SKBox][RoutineCall,SKBoxHome]
-          [If,(SKSAME=1),
-            [VarSet,SKWHERE,"T"]
-            // the engine measures the welded mesh against cur: it is on Home now
-            [RoutineCall,SKSoloOn]
-            [VarSet,SKTMP,#SKCUR][RoutineCall,SKExport]
-            [RoutineCall,SKSoloOff]
-          ,
-            // moved after the stages were stored: put it back and stop
-            [VarSet,SKWHERE,"N"]
-            [IPress,"Tool:Geometry:Switch Stage"]
-          ]
+        // Mirror And Weld mirrors across the world X/Y/Z = 0 plane: the open seam must be on it
+        // at Home. If it is not (e.g. moved after the stages were stored), ask first.
+        [VarSet,SKANS,1]
+        [VarSet,SKMODE,"mid"][RoutineCall,SKRunEngine]
+        [If,(SKOK=1)&&([StrFind,"X",#SKPOSE]=0),
+          [NoteBar,"",1]
+          [VarSet,SKMSG,#M_OFFMID][RoutineCall,SKAsk]
         ]
-        [If,([StrFind,"N",#SKWHERE]=0),
-          [NoteBar,"",1]
-          [VarSet,SKMSG,#M_MOVEDW][RoutineCall,SKNote]
-        ,
+        [If,(SKANS=1),
           [SubToolSelect,SKIDX]
-          [IPress,"Tool:Geometry:Mirror And Weld"]
-          [RoutineCall,SKRestore]
-          // restore leaves it on Home (stored last); the user was on Target -> back there
-          [If,(SKOK=1)&&([StrFind,"T",#SKWHERE]=0),
-            [If,[IsEnabled,"Tool:Geometry:Switch Stage"],[IPress,"Tool:Geometry:Switch Stage"]]
+          [VarSet,SKWHERE,"H"]
+          [RoutineCall,SKBox][RoutineCall,SKBoxHome]
+          [If,(SKSAME=0),
+            [IPress,"Tool:Geometry:Switch Stage"]
+            [RoutineCall,SKBox][RoutineCall,SKBoxHome]
+            [If,(SKSAME=1),
+              [VarSet,SKWHERE,"T"]
+              // the engine measures the welded mesh against cur: it is on Home now
+              [RoutineCall,SKSoloOn]
+              [VarSet,SKTMP,#SKCUR][RoutineCall,SKExport]
+              [RoutineCall,SKSoloOff]
+            ,
+              // moved after the stages were stored: put it back and stop
+              [VarSet,SKWHERE,"N"]
+              [IPress,"Tool:Geometry:Switch Stage"]
+            ]
           ]
-          [NoteBar,"",1]
-          [If,(SKOK=1),[VarSet,SKTMP,#M_DONEW][RoutineCall,SKShowDone]]
+          [If,([StrFind,"N",#SKWHERE]=0),
+            [NoteBar,"",1]
+            [VarSet,SKMSG,#M_MOVEDW][RoutineCall,SKNote]
+          ,
+            [SubToolSelect,SKIDX]
+            [IPress,"Tool:Geometry:Mirror And Weld"]
+            [RoutineCall,SKRestore]
+            // restore leaves it on Home (stored last); the user was on Target -> back there
+            [If,(SKOK=1)&&([StrFind,"T",#SKWHERE]=0),
+              [If,[IsEnabled,"Tool:Geometry:Switch Stage"],[IPress,"Tool:Geometry:Switch Stage"]]
+            ]
+            [NoteBar,"",1]
+            [If,(SKOK=1),[VarSet,SKTMP,#M_DONEW][RoutineCall,SKShowDone]]
+          ]
         ]
       ,
         [NoteBar,"",1]

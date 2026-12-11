@@ -105,6 +105,7 @@
 [VarDef,M_DONE,""]
 [VarDef,M_DONEW,""]
 [VarDef,M_MOVEDW,""]
+[VarDef,M_OFFMID,""]
 [VarDef,M_DEF,""]
 [VarDef,M_FAIL,""]
 [VarDef,M_FAIL2,""]
@@ -370,6 +371,30 @@
   [VarSet,M_MOVEDW,[StrMerge,#M_MOVEDW,[StrFromAsc,180],[StrFromAsc,227],[StrFromAsc,129],[StrFromAsc,151],[StrFromAsc,227],[StrFromAsc,129],[StrFromAsc,166],[StrFromAsc,227],[StrFromAsc,129]]]
   [VarSet,M_MOVEDW,[StrMerge,#M_MOVEDW,[StrFromAsc,132],[StrFromAsc,227],[StrFromAsc,129],[StrFromAsc,190],[StrFromAsc,227],[StrFromAsc,129],[StrFromAsc,155],[StrFromAsc,227],[StrFromAsc,130]]]
   [VarSet,M_MOVEDW,[StrMerge,#M_MOVEDW,[StrFromAsc,147],[StrFromAsc,227],[StrFromAsc,128],[StrFromAsc,130]]]
+  [VarSet,M_OFFMID,[StrMerge,[StrFromAsc,230],[StrFromAsc,179],[StrFromAsc,168],[StrFromAsc,230],[StrFromAsc,132],[StrFromAsc,143],[StrFromAsc,239],[StrFromAsc,188],[StrFromAsc,154],[StrFromAsc,72]]]
+  [VarSet,M_OFFMID,[StrMerge,#M_OFFMID,[StrFromAsc,111],[StrFromAsc,109],[StrFromAsc,101],[StrFromAsc,32],[StrFromAsc,227],[StrFromAsc,129],[StrFromAsc,167],[StrFromAsc,233],[StrFromAsc,150]]]
+  [VarSet,M_OFFMID,[StrMerge,#M_OFFMID,[StrFromAsc,139],[StrFromAsc,229],[StrFromAsc,143],[StrFromAsc,163],[StrFromAsc,233],[StrFromAsc,131],[StrFromAsc,168],[StrFromAsc,227],[StrFromAsc,129]]]
+  [VarSet,M_OFFMID,[StrMerge,#M_OFFMID,[StrFromAsc,140],[StrFromAsc,228],[StrFromAsc,184],[StrFromAsc,173],[StrFromAsc,229],[StrFromAsc,191],[StrFromAsc,131],[StrFromAsc,233],[StrFromAsc,157]]]
+  [VarSet,M_OFFMID,[StrMerge,#M_OFFMID,[StrFromAsc,162],[StrFromAsc,227],[StrFromAsc,129],[StrFromAsc,171],[StrFromAsc,227],[StrFromAsc,129],[StrFromAsc,130],[StrFromAsc,227],[StrFromAsc,130]]]
+  [VarSet,M_OFFMID,[StrMerge,#M_OFFMID,[StrFromAsc,138],[StrFromAsc,227],[StrFromAsc,129],[StrFromAsc,190],[StrFromAsc,227],[StrFromAsc,129],[StrFromAsc,155],[StrFromAsc,227],[StrFromAsc,130]]]
+  [VarSet,M_OFFMID,[StrMerge,#M_OFFMID,[StrFromAsc,147],[StrFromAsc,239],[StrFromAsc,188],[StrFromAsc,136],[StrFromAsc,227],[StrFromAsc,130],[StrFromAsc,185],[StrFromAsc,227],[StrFromAsc,131]]]
+  [VarSet,M_OFFMID,[StrMerge,#M_OFFMID,[StrFromAsc,134],[StrFromAsc,227],[StrFromAsc,131],[StrFromAsc,188],[StrFromAsc,227],[StrFromAsc,130],[StrFromAsc,184],[StrFromAsc,228],[StrFromAsc,191]]]
+  [VarSet,M_OFFMID,[StrMerge,#M_OFFMID,[StrFromAsc,157],[StrFromAsc,229],[StrFromAsc,173],[StrFromAsc,152],[StrFromAsc,229],[StrFromAsc,190],[StrFromAsc,140],[StrFromAsc,227],[StrFromAsc,129]]]
+  [VarSet,M_OFFMID,[StrMerge,#M_OFFMID,[StrFromAsc,171],[StrFromAsc,229],[StrFromAsc,139],[StrFromAsc,149],[StrFromAsc,227],[StrFromAsc,129],[StrFromAsc,139],[StrFromAsc,227],[StrFromAsc,129]]]
+  [VarSet,M_OFFMID,[StrMerge,#M_OFFMID,[StrFromAsc,151],[StrFromAsc,227],[StrFromAsc,129],[StrFromAsc,159],[StrFromAsc,239],[StrFromAsc,188],[StrFromAsc,159],[StrFromAsc,239],[StrFromAsc,188]]]
+  [VarSet,M_OFFMID,[StrMerge,#M_OFFMID,[StrFromAsc,137],[StrFromAsc,227],[StrFromAsc,128],[StrFromAsc,130],[StrFromAsc,227],[StrFromAsc,131],[StrFromAsc,159],[StrFromAsc,227],[StrFromAsc,131]]]
+  [VarSet,M_OFFMID,[StrMerge,#M_OFFMID,[StrFromAsc,169],[StrFromAsc,227],[StrFromAsc,131],[StrFromAsc,188],[StrFromAsc,227],[StrFromAsc,129],[StrFromAsc,140],[StrFromAsc,227],[StrFromAsc,129]]]
+  [VarSet,M_OFFMID,[StrMerge,#M_OFFMID,[StrFromAsc,154],[StrFromAsc,227],[StrFromAsc,130],[StrFromAsc,140],[StrFromAsc,227],[StrFromAsc,129],[StrFromAsc,166],[StrFromAsc,230],[StrFromAsc,186]]]
+  [VarSet,M_OFFMID,[StrMerge,#M_OFFMID,[StrFromAsc,182],[StrFromAsc,230],[StrFromAsc,142],[StrFromAsc,165],[StrFromAsc,227],[StrFromAsc,129],[StrFromAsc,167],[StrFromAsc,227],[StrFromAsc,129]]]
+  [VarSet,M_OFFMID,[StrMerge,#M_OFFMID,[StrFromAsc,141],[StrFromAsc,227],[StrFromAsc,129],[StrFromAsc,190],[StrFromAsc,227],[StrFromAsc,129],[StrFromAsc,155],[StrFromAsc,227],[StrFromAsc,130]]]
+  [VarSet,M_OFFMID,[StrMerge,#M_OFFMID,[StrFromAsc,147],[StrFromAsc,227],[StrFromAsc,128],[StrFromAsc,130],[StrFromAsc,228],[StrFromAsc,184],[StrFromAsc,173],[StrFromAsc,229],[StrFromAsc,191]]]
+  [VarSet,M_OFFMID,[StrMerge,#M_OFFMID,[StrFromAsc,131],[StrFromAsc,227],[StrFromAsc,129],[StrFromAsc,171],[StrFromAsc,230],[StrFromAsc,136],[StrFromAsc,187],[StrFromAsc,227],[StrFromAsc,129]]]
+  [VarSet,M_OFFMID,[StrMerge,#M_OFFMID,[StrFromAsc,151],[StrFromAsc,227],[StrFromAsc,129],[StrFromAsc,166],[StrFromAsc,227],[StrFromAsc,130],[StrFromAsc,185],[StrFromAsc,227],[StrFromAsc,131]]]
+  [VarSet,M_OFFMID,[StrMerge,#M_OFFMID,[StrFromAsc,134],[StrFromAsc,227],[StrFromAsc,131],[StrFromAsc,188],[StrFromAsc,227],[StrFromAsc,130],[StrFromAsc,184],[StrFromAsc,227],[StrFromAsc,130]]]
+  [VarSet,M_OFFMID,[StrMerge,#M_OFFMID,[StrFromAsc,146],[StrFromAsc,228],[StrFromAsc,191],[StrFromAsc,157],[StrFromAsc,229],[StrFromAsc,173],[StrFromAsc,152],[StrFromAsc,227],[StrFromAsc,129]]]
+  [VarSet,M_OFFMID,[StrMerge,#M_OFFMID,[StrFromAsc,151],[StrFromAsc,231],[StrFromAsc,155],[StrFromAsc,180],[StrFromAsc,227],[StrFromAsc,129],[StrFromAsc,151],[StrFromAsc,227],[StrFromAsc,129]]]
+  [VarSet,M_OFFMID,[StrMerge,#M_OFFMID,[StrFromAsc,166],[StrFromAsc,227],[StrFromAsc,129],[StrFromAsc,143],[StrFromAsc,227],[StrFromAsc,129],[StrFromAsc,160],[StrFromAsc,227],[StrFromAsc,129]]]
+  [VarSet,M_OFFMID,[StrMerge,#M_OFFMID,[StrFromAsc,149],[StrFromAsc,227],[StrFromAsc,129],[StrFromAsc,132],[StrFromAsc,227],[StrFromAsc,128],[StrFromAsc,130]]]
   [VarSet,M_DEF,[StrMerge,[StrFromAsc,230],[StrFromAsc,179],[StrFromAsc,168],[StrFromAsc,230],[StrFromAsc,132],[StrFromAsc,143],[StrFromAsc,239],[StrFromAsc,188],[StrFromAsc,154],[StrFromAsc,227]]]
   [VarSet,M_DEF,[StrMerge,#M_DEF,[StrFromAsc,129],[StrFromAsc,147],[StrFromAsc,227],[StrFromAsc,129],[StrFromAsc,174],[StrFromAsc,227],[StrFromAsc,130],[StrFromAsc,181],[StrFromAsc,227]]]
   [VarSet,M_DEF,[StrMerge,#M_DEF,[StrFromAsc,131],[StrFromAsc,150],[StrFromAsc,227],[StrFromAsc,131],[StrFromAsc,132],[StrFromAsc,227],[StrFromAsc,131],[StrFromAsc,188],[StrFromAsc,227]]]
@@ -476,6 +501,13 @@
 // ------------------------------------------------------------------ helpers
 [RoutineDef,SKNote,
   [NoteIButton,#M_OK,,,,,,,,,0xffffff,,,]
+  [VarSet,SKANS,[Note,#SKMSG,,,0x1f1f1f,,600,,,,,,]]
+]
+
+// question with Weld anyway / Cancel -> SKANS = 1 for Weld anyway
+[RoutineDef,SKAsk,
+  [NoteIButton,#M_YES,,,,,,,,,0xffffff,,,]
+  [NoteIButton,#M_NO,,,,,,,,,0xffffff,,,]
   [VarSet,SKANS,[Note,#SKMSG,,,0x1f1f1f,,600,,,,,,]]
 ]
 
@@ -793,37 +825,47 @@
         // Home: put the Home points on the mesh (same topology), weld, restore, go back.
         // Home is reached with ZBrush's own Switch Stage (importing the points would leave
         // ZBrush's "current stage" wrong). SKH1..6 = box on Home, read by SKRemember.
-        [SubToolSelect,SKIDX]
-        [VarSet,SKWHERE,"H"]
-        [RoutineCall,SKBox][RoutineCall,SKBoxHome]
-        [If,(SKSAME=0),
-          [IPress,"Tool:Geometry:Switch Stage"]
-          [RoutineCall,SKBox][RoutineCall,SKBoxHome]
-          [If,(SKSAME=1),
-            [VarSet,SKWHERE,"T"]
-            // the engine measures the welded mesh against cur: it is on Home now
-            [RoutineCall,SKSoloOn]
-            [VarSet,SKTMP,#SKCUR][RoutineCall,SKExport]
-            [RoutineCall,SKSoloOff]
-          ,
-            // moved after the stages were stored: put it back and stop
-            [VarSet,SKWHERE,"N"]
-            [IPress,"Tool:Geometry:Switch Stage"]
-          ]
+        // Mirror And Weld mirrors across the world X/Y/Z = 0 plane: the open seam must be on it
+        // at Home. If it is not (e.g. moved after the stages were stored), ask first.
+        [VarSet,SKANS,1]
+        [VarSet,SKMODE,"mid"][RoutineCall,SKRunEngine]
+        [If,(SKOK=1)&&([StrFind,"X",#SKPOSE]=0),
+          [NoteBar,"",1]
+          [VarSet,SKMSG,#M_OFFMID][RoutineCall,SKAsk]
         ]
-        [If,([StrFind,"N",#SKWHERE]=0),
-          [NoteBar,"",1]
-          [VarSet,SKMSG,#M_MOVEDW][RoutineCall,SKNote]
-        ,
+        [If,(SKANS=1),
           [SubToolSelect,SKIDX]
-          [IPress,"Tool:Geometry:Mirror And Weld"]
-          [RoutineCall,SKRestore]
-          // restore leaves it on Home (stored last); the user was on Target -> back there
-          [If,(SKOK=1)&&([StrFind,"T",#SKWHERE]=0),
-            [If,[IsEnabled,"Tool:Geometry:Switch Stage"],[IPress,"Tool:Geometry:Switch Stage"]]
+          [VarSet,SKWHERE,"H"]
+          [RoutineCall,SKBox][RoutineCall,SKBoxHome]
+          [If,(SKSAME=0),
+            [IPress,"Tool:Geometry:Switch Stage"]
+            [RoutineCall,SKBox][RoutineCall,SKBoxHome]
+            [If,(SKSAME=1),
+              [VarSet,SKWHERE,"T"]
+              // the engine measures the welded mesh against cur: it is on Home now
+              [RoutineCall,SKSoloOn]
+              [VarSet,SKTMP,#SKCUR][RoutineCall,SKExport]
+              [RoutineCall,SKSoloOff]
+            ,
+              // moved after the stages were stored: put it back and stop
+              [VarSet,SKWHERE,"N"]
+              [IPress,"Tool:Geometry:Switch Stage"]
+            ]
           ]
-          [NoteBar,"",1]
-          [If,(SKOK=1),[VarSet,SKTMP,#M_DONEW][RoutineCall,SKShowDone]]
+          [If,([StrFind,"N",#SKWHERE]=0),
+            [NoteBar,"",1]
+            [VarSet,SKMSG,#M_MOVEDW][RoutineCall,SKNote]
+          ,
+            [SubToolSelect,SKIDX]
+            [IPress,"Tool:Geometry:Mirror And Weld"]
+            [RoutineCall,SKRestore]
+            // restore leaves it on Home (stored last); the user was on Target -> back there
+            [If,(SKOK=1)&&([StrFind,"T",#SKWHERE]=0),
+              [If,[IsEnabled,"Tool:Geometry:Switch Stage"],[IPress,"Tool:Geometry:Switch Stage"]]
+            ]
+            [NoteBar,"",1]
+            [If,(SKOK=1),[VarSet,SKTMP,#M_DONEW][RoutineCall,SKShowDone]]
+          ]
         ]
       ,
         [NoteBar,"",1]

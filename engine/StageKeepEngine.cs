@@ -15,6 +15,7 @@
 //                                            pose H/T/N = cur is the Home / Target / no stage
 //                                            SK_ER <CODE>
 // mode=which: only the pose (needs cur/home/target, no weld)
+// mode=mid: is the open seam of home/<name>.obj on a center plane (see Mid)
 // Each stage is fitted as  y = s*R*x + t  (rotation + uniform scale + translation, Horn's
 // quaternion method) from cur to home and from cur to target, then applied to the new mesh.
 //
@@ -78,6 +79,7 @@ static class StageKeepEngine
         string mode;
         if (!job.TryGetValue("mode", out mode)) mode = "apply";
         if (mode == "label") return Label(bas, file);
+        if (mode == "mid") return Mid(Path.Combine(bas, "home", file));
 
         var cur = ReadVerts(Path.Combine(bas, "cur", file), "NOCUR");
         var home = ReadVerts(Path.Combine(bas, "home", file), "NOHOME");
@@ -140,6 +142,67 @@ static class StageKeepEngine
         File.Copy(pose == "H" ? cPath : oPath, Path.Combine(bas, "home", file), true);
         File.Copy(pose == "H" ? oPath : cPath, Path.Combine(bas, "target", file), true);
         return "SK_OK 0 " + pose;
+    }
+
+    // mode=mid. Mirror And Weld mirrors across the world X/Y/Z = 0 plane, so the open seam of a
+    // half model must lie on that plane at the Home stage. Reads home/<name>.obj and answers
+    //   SK_OK 0 C  closed mesh (no open edge: nothing to check, e.g. an ear copied across)
+    //   SK_OK 0 M  some open edge loop lies entirely on the X, Y or Z = 0 plane
+    //   SK_OK 0 X  there are open edges but no loop lies on a center plane (it will not weld)
+    static string Mid(string path)
+    {
+        var v = ReadVerts(path, "NOHOME");
+        if (v.Count == 0) throw new SKError("EMPTY");
+        var count = new Dictionary<long, int>();
+        foreach (var line in File.ReadLines(path))
+        {
+            if (line.Length < 2 || line[0] != 'f' || (line[1] != ' ' && line[1] != '\t')) continue;
+            var p = line.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+            var idx = new List<int>();
+            for (int i = 1; i < p.Length; i++)
+            {
+                string s = p[i]; int k = s.IndexOf('/'); if (k >= 0) s = s.Substring(0, k);
+                int n = int.Parse(s, IC);
+                idx.Add(n < 0 ? v.Count + n : n - 1);
+            }
+            for (int i = 0; i < idx.Count; i++)
+            {
+                int a = idx[i], b = idx[(i + 1) % idx.Count];
+                long key = a < b ? ((long)a << 32) | (uint)b : ((long)b << 32) | (uint)a;
+                int c; count.TryGetValue(key, out c); count[key] = c + 1;
+            }
+        }
+        // open edges -> loops (connected groups of open-edge vertices)
+        var adj = new Dictionary<int, List<int>>();
+        foreach (var kv in count)
+        {
+            if (kv.Value != 1) continue;
+            int a = (int)(kv.Key >> 32), b = (int)(kv.Key & 0xffffffffL);
+            if (!adj.ContainsKey(a)) adj[a] = new List<int>();
+            if (!adj.ContainsKey(b)) adj[b] = new List<int>();
+            adj[a].Add(b); adj[b].Add(a);
+        }
+        if (adj.Count == 0) return "SK_OK 0 C";
+        double tol = Math.Max(Diag(v) * 1e-3, 1e-5);
+        var seen = new HashSet<int>();
+        foreach (int start in adj.Keys)
+        {
+            if (seen.Contains(start)) continue;
+            var loop = new List<int>();
+            var stack = new Stack<int>(); stack.Push(start); seen.Add(start);
+            while (stack.Count > 0)
+            {
+                int q = stack.Pop(); loop.Add(q);
+                foreach (int r in adj[q]) if (seen.Add(r)) stack.Push(r);
+            }
+            for (int axis = 0; axis < 3; axis++)
+            {
+                bool on = true;
+                foreach (int q in loop) if (Math.Abs(v[q][axis]) > tol) { on = false; break; }
+                if (on) return "SK_OK 0 M";
+            }
+        }
+        return "SK_OK 0 X";
     }
 
     static double MaxDist(List<double[]> a, List<double[]> b)
