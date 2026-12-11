@@ -319,6 +319,118 @@ __CASES__
 [IButton,"ZPlugin:SKZR:Run","test",[IShowActions,0][IConfig,__VER__][RoutineCall,ZQAll],0,1,CTRL+SHIFT+'4']
 '''
 
+# ---------------------------------------------------------------- multi-SubTool scene (round 7)
+# SubTool 0 = Plain (no stages), 1 = Blob (B, has stages), 2 = Half (A, has stages, gets welded)
+# case: name, A start (H/T), B start (BH/BT/BTHID = on Target and hidden), op (plug/plain/zrB), plugin
+CASES7 = [
+    ("m1_AT_BH_plug",    "T", "BH",    "plug",  2),
+    ("m2_AT_BT_plug",    "T", "BT",    "plug",  2),
+    ("m3_AH_BT_plug",    "H", "BT",    "plug",  2),
+    ("m4_AT_BThid_plug", "T", "BTHID", "plug",  2),
+    ("m5_AH_BH_plain",   "H", "BH",    "plain", 0),
+    ("m6_AT_BT_zrB",     "T", "BT",    "zrB",   1),
+]
+
+TEST3 = r'''
+[VarDef,ZQN,0]
+[VarDef,ZQI,0]
+[VarDef,ZQJ,0]
+[VarDef,ZQS,0]
+[VarDef,ZQST(64)]
+[RoutineDef,ZQImp2,
+  [FileNameSetNext,#ZQLINE]
+  [IPress,"Tool:Import"]
+]
+// export every SubTool on its own: <case>_<ZQF>_s<i>.obj, then put visibility back
+[RoutineDef,ZQExpAll,
+  [VarSet,ZQS,[SubToolGetActiveIndex]]
+  [If,[IExists,"Tool:Export:QUD"],[ISet,"Tool:Export:QUD",1]]
+  [If,[IExists,"Tool:Export:TRI"],[ISet,"Tool:Export:TRI",0]]
+  [VarSet,ZQN,[SubToolGetCount]]
+  [VarSet,ZQI,0]
+  [Loop,ZQN,[VarSet,ZQST(ZQI),[SubToolGetStatus,ZQI]][VarInc,ZQI]]
+  [VarSet,ZQLINE,[StrMerge,"  ",#ZQF," count=",ZQN," active=",ZQS," status=",ZQST(0),"/",ZQST(1),"/",ZQST(2)]][RoutineCall,ZQLog]
+  [VarSet,ZQI,0]
+  [Loop,ZQN,
+    [VarSet,ZQJ,0]
+    [Loop,ZQN,
+      [If,(ZQJ=ZQI),
+        [If,(([SubToolGetStatus,ZQJ]&1)=0),[SubToolSetStatus,ZQJ,([SubToolGetStatus,ZQJ]+1)]]
+      ,
+        [If,(([SubToolGetStatus,ZQJ]&1)=1),[SubToolSetStatus,ZQJ,([SubToolGetStatus,ZQJ]-1)]]
+      ]
+      [VarInc,ZQJ]
+    ]
+    [SubToolSelect,ZQI]
+    [VarSet,ZQLINE,[StrMerge,"C:/SKZR/out/",#ZQCN,"_",#ZQF,"_s",ZQI,".obj"]]
+    [If,[FileExists,#ZQLINE],[FileDelete,#ZQLINE]]
+    [FileNameSetNext,#ZQLINE]
+    [IPress,"Tool:Export"]
+    [VarInc,ZQI]
+  ]
+  [VarSet,ZQI,0]
+  [Loop,ZQN,[SubToolSetStatus,ZQI,ZQST(ZQI)][VarInc,ZQI]]
+  [SubToolSelect,ZQS]
+]
+[RoutineDef,ZQMSetup,
+  [FileNameSetNext,"C:/SKZR/PolySphere.ZTL"]
+  [IPress,"Tool:Load Tool"]
+  [CanvasClick,700,500,900,700]
+  [If,([IGet,"Transform:Edit"]=0),[IPress,"Transform:Edit"]]
+  [If,([IGetMax,"Tool:Geometry:SDiv"]>1),[ISet,"Tool:Geometry:SDiv",1][IPress,"Tool:Geometry:Del Higher"]]
+  [If,[IExists,"Tool:Import:Weld"],[ISet,"Tool:Import:Weld",0]]
+  [If,[IExists,"Tool:Import:Tri2Quad"],[ISet,"Tool:Import:Tri2Quad",0]]
+  [IPress,"Tool:SubTool:Duplicate"]
+  [SubToolSelect,0]
+  [IPress,"Tool:SubTool:Duplicate"]
+  [SubToolSelect,0]
+  [VarSet,ZQLINE,"C:/SKZR/in/m/Plain.obj"][RoutineCall,ZQImp2]
+  [SubToolSelect,1]
+  [VarSet,ZQLINE,"C:/SKZR/in/m/home/Blob.obj"][RoutineCall,ZQImp2]
+  [IPress,"Tool:Geometry:Home Stage"]
+  [VarSet,ZQLINE,"C:/SKZR/in/m/target/Blob.obj"][RoutineCall,ZQImp2]
+  [IPress,"Tool:Geometry:Target Stage"]
+  [IPress,"Tool:Geometry:Switch Stage"]
+  [SubToolSelect,2]
+  [VarSet,ZQLINE,"C:/SKZR/in/m/home/Half.obj"][RoutineCall,ZQImp2]
+  [IPress,"Tool:Geometry:Home Stage"]
+  [VarSet,ZQLINE,"C:/SKZR/in/m/target/Half.obj"][RoutineCall,ZQImp2]
+  [IPress,"Tool:Geometry:Target Stage"]
+  [IPress,"Tool:Geometry:Switch Stage"]
+  [If,([StrFind,"T",#ZQSTART]=0),[IPress,"Tool:Geometry:Switch Stage"]]
+  [SubToolSelect,1]
+  [If,([StrFind,"BT",#ZQEXTRA]=0),[IPress,"Tool:Geometry:Switch Stage"]]
+  [VarSet,ZQLINE,[StrMerge,"  setup count=",[SubToolGetCount]," swB=",[IsEnabled,"Tool:Geometry:Switch Stage"]]][RoutineCall,ZQLog]
+  [SubToolSelect,0]
+  [VarSet,ZQLINE,[StrMerge,"  swC=",[IsEnabled,"Tool:Geometry:Switch Stage"]]][RoutineCall,ZQLog]
+  [SubToolSelect,2]
+  [VarSet,ZQLINE,[StrMerge,"  swA=",[IsEnabled,"Tool:Geometry:Switch Stage"]]][RoutineCall,ZQLog]
+  [If,([StrFind,"BTHID",#ZQEXTRA]=0),
+    [If,(([SubToolGetStatus,1]&1)=1),[SubToolSetStatus,1,([SubToolGetStatus,1]-1)]]
+  ]
+]
+[RoutineDef,ZQMCase,
+  [VarSet,ZQLINE,[StrMerge,"CASE ",#ZQCN," A=",#ZQSTART," B=",#ZQEXTRA," op=",#ZQOP]][RoutineCall,ZQLog]
+  [RoutineCall,ZQMSetup]
+  [VarSet,ZQF,"0before"][RoutineCall,ZQExpAll]
+  [If,([StrFind,"plug",#ZQOP]=0),[SubToolSelect,2][RoutineCall,SKDoWeld]]
+  [If,([StrFind,"plain",#ZQOP]=0),[SubToolSelect,2][IPress,"Tool:Geometry:Mirror And Weld"]]
+  [If,([StrFind,"zrB",#ZQOP]=0),
+    [SubToolSelect,1]
+    [RoutineCall,SKDoSave]
+    [VarSet,ZQLINE,[StrMerge,"  remember ok=",SKOK," code=",#SKCODE]][RoutineCall,ZQLog]
+    [RoutineCall,ZQZR]
+    [RoutineCall,SKDoLoad]
+    [VarSet,ZQLINE,[StrMerge,"  restore ok=",SKOK," pose=",#SKPOSE," code=",#SKCODE]][RoutineCall,ZQLog]
+  ]
+  [VarSet,ZQF,"1after"][RoutineCall,ZQExpAll]
+  [IPress,"Tool:SubTool:All To Home"]
+  [VarSet,ZQF,"5allhome"][RoutineCall,ZQExpAll]
+  [IPress,"Tool:SubTool:All To Target"]
+  [VarSet,ZQF,"6alltarget"][RoutineCall,ZQExpAll]
+]
+'''
+
 NOTE_OLD = '''[RoutineDef,SKNote,
   [NoteIButton,#M_OK,,,,,,,,,0xffffff,,,]
   [VarSet,SKANS,[Note,#SKMSG,,,0x1f1f1f,,600,,,,,,]]
@@ -355,6 +467,54 @@ def make(cases=None, ver="2025"):
     with open(os.path.join(KIT, "zz_SKZR.txt"), "w", encoding="ascii", newline="\r\n") as f:
         f.write(txt)
     print("kit written", len(V), "verts,", len(txt), "bytes")
+
+
+def make7(ver="2025"):
+    V, F = blob(40, 20)
+    Vh, Fh = half()
+    Vp, Fp = blob(30, 15)
+    write_obj(os.path.join(KIT, "in", "m", "Plain.obj"), plain_pos(Vp), Fp)
+    write_obj(os.path.join(KIT, "in", "m", "home", "Blob.obj"), apply("home", V), F)
+    write_obj(os.path.join(KIT, "in", "m", "target", "Blob.obj"), apply("target", V), F)
+    write_obj(os.path.join(KIT, "in", "m", "home", "Half.obj"), apply("home", Vh), Fh)
+    write_obj(os.path.join(KIT, "in", "m", "target", "Half.obj"), apply("target", Vh), Fh)
+    src = gp.build(ver, "en").replace("__VER__", ver)
+    src = src.split("// ------------------------------------------------------------------ UI")[0]
+    assert NOTE_OLD in src
+    src = src.replace(NOTE_OLD, NOTE_NEW)
+    lines = ['  [VarSet,ZQCN,"%s"][VarSet,ZQSTART,"%s"][VarSet,ZQEXTRA,"%s"][VarSet,ZQOP,"%s"][VarSet,ZQPLUG,%d][RoutineCall,ZQMCase]'
+             % c for c in CASES7]
+    t2 = TEST2.replace("[RoutineDef,ZQAll,", TEST3 + "\n[RoutineDef,ZQAll,").replace("__CASES__", "\n".join(lines))
+    txt = (TEST + src + t2).replace("__VER__", ver)
+    txt.encode("ascii")
+    assert txt.count("[") == txt.count("]")
+    with open(os.path.join(KIT, "zz_SKZR.txt"), "w", encoding="ascii", newline="\r\n") as f:
+        f.write(txt)
+    print("kit7 written", len(txt), "bytes")
+
+
+def plain_pos(V):
+    return V * 0.7 + np.array([0.0, -2.5, 0.0])
+
+
+def check7():
+    from scipy.spatial import cKDTree
+    V, _ = blob(40, 20); Vh, _ = half(); Vp, _ = blob(30, 15)
+    refs = {"PLAIN": plain_pos(Vp), "B_home": apply("home", V), "B_target": apply("target", V),
+            "A_home_full": np.vstack([Vh, mirx(Vh)]), "A_home_half": Vh,
+            "A_target_full": apply("target", np.vstack([Vh, mirx(Vh)])), "A_target_half": apply("target", Vh)}
+    H = apply("target", Vh); refs["A_target_mirroredAtWorldX"] = np.vstack([H, mirx(H)])
+    trees = {k: cKDTree(v) for k, v in refs.items()}
+    log = open(os.path.join(OUT, "log.txt"), "rb").read().replace(b"\0", b"").decode("utf-8", "replace")
+    print(log)
+    for n in sorted(f[:-4] for f in os.listdir(OUT) if f.endswith(".obj")):
+        P = read_obj(os.path.join(OUT, n + ".obj"))
+        if len(P) == 0:
+            print("%-30s EMPTY" % n); continue
+        tp = cKDTree(P)
+        sc = {k: max(np.max(trees[k].query(P)[0]), np.max(tp.query(refs[k])[0])) for k in refs}
+        best = min(sc, key=sc.get)
+        print("%-30s pts=%5d  %s%s  err=%.5f" % (n, len(P), "" if sc[best] < 0.002 else "?? ", best, sc[best]))
 
 
 # ---------------------------------------------------------------- check
@@ -406,6 +566,10 @@ if __name__ == "__main__":
         make(CASES5, sys.argv[2] if len(sys.argv) > 2 else "2025"); sys.exit()
     if sys.argv[1] == "make6":
         make(CASES6, sys.argv[2] if len(sys.argv) > 2 else "2025"); sys.exit()
+    if sys.argv[1] == "make7":
+        make7(sys.argv[2] if len(sys.argv) > 2 else "2025"); sys.exit()
+    if sys.argv[1] == "check7":
+        check7(); sys.exit()
     if sys.argv[1] == "check5":
         check5(); sys.exit()
     {"make": make, "make2": lambda: make(CASES2), "make3": lambda: make(CASES3), "make22": lambda: make(CASES22, "2022"), "make4": lambda: make(CASES4, "2022"), "check": check}[sys.argv[1]]()
