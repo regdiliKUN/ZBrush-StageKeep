@@ -119,14 +119,14 @@ JA = {
     "M_DONE":  "完了！Home と Target ステージを戻しました。Switch Stage で切り替えて確認できます。",
     "M_DONEW": "完了！ミラーして溶接し、Home と Target ステージを保持しました。Switch Stage で確認できます。",
     "M_MOVEDW": "ステージ保存後に動かされ、どちらのステージにもありません。Home に切り替えるかステージを保存し直してから押してください。変更していません。",
-    "M_OFFMID": "注意：Home で開口部が中心面にありません（ステージ保存後に動かした？）。ミラーがずれて溶接できません。中心に戻してステージを保存し直してください。",
+    "M_OFFMID": "注意：Home（起点）の開口部が中心面にありません（ステージ保存後に動かした？）。ミラーがずれて溶接できません。中心に戻してステージを保存し直してください。",
     "M_DEF":   "注意：このサブツールの 2 つのステージ間には移動だけでなく変形もあります。全体の移動・回転・拡大縮小だけを保持しました。",
     "M_FAIL":  "ステージの復元に失敗しました。コード：",
     "M_FAIL2": "メッシュは変わりましたがステージは書き戻せていません。Ctrl+Z で元に戻せます。",
     "M_SWF":   "ステージは書き戻しましたが Switch Stage がまだ使えません。このサブツールを確認してください。",
     "M_WORK":  "ステージ保持を処理中...",
     "M_HELP1": "【ミラー溶接でステージ保持】ステージのあるサブツールを選んで一度押せば完了。",
-    "M_HELP2": "【記憶/復元】ステージが消える他の操作（DynaMesh、ZRemesher など）：先に記憶、操作後に復元を押します。",
+    "M_HELP2": "【記憶/復元】ステージが消える他の操作（DynaMesh、ZRemesherなど）：先に記憶、操作後に復元を押します。",
     "M_HELP3": "条件：Edit モード、サブディビジョンなし、Home と Target の両ステージが保存済み。",
 }
 assert set(JA) == set(TEXT), set(JA) ^ set(TEXT)
@@ -150,6 +150,8 @@ def strmerge_chain(var, text):
 def text_lines(var, lang):
     en, zh = TEXT[var]
     if lang == "ja":
+        # ZBrush wraps Note text at spaces, so a space early in a long Japanese line breaks
+        # the line there (M_OFFMID is worded without one); "Switch Stage" keeps its space.
         return strmerge_chain(var, JA[var]) if not JA[var].isascii() else ['[VarSet,%s,"%s"]' % (var, JA[var])]
     if lang == "en":
         en.encode("ascii")
