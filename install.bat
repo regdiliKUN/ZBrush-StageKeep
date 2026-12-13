@@ -36,7 +36,7 @@ if not exist "%HERE%engine\StageKeepEngine.exe" (
   echo [!] engine\StageKeepEngine.exe 不存在，请先运行 build.bat / helper missing, run build.bat
   goto done
 )
-for %%D in (C:\ZBStageKeep C:\ZBStageKeep\cur C:\ZBStageKeep\home C:\ZBStageKeep\target C:\ZBStageKeep\weld C:\ZBStageKeep\outH C:\ZBStageKeep\outT C:\ZBStageKeep\other C:\ZBStageKeep\probe) do if not exist "%%D" mkdir "%%D"
+for %%D in (C:\ZBStageKeep C:\ZBStageKeep\cur C:\ZBStageKeep\home C:\ZBStageKeep\target C:\ZBStageKeep\weld C:\ZBStageKeep\outH C:\ZBStageKeep\outT C:\ZBStageKeep\other C:\ZBStageKeep\probe C:\ZBStageKeep\rp C:\ZBStageKeep\rp\cur C:\ZBStageKeep\rp\home C:\ZBStageKeep\rp\target C:\ZBStageKeep\rp\new C:\ZBStageKeep\rp\vn C:\ZBStageKeep\rp\vh C:\ZBStageKeep\rp\t0 C:\ZBStageKeep\rp\t1 C:\ZBStageKeep\rp\t2 C:\ZBStageKeep\rp\done) do if not exist "%%D" mkdir "%%D"
 copy /y "%HERE%engine\StageKeepEngine.exe" "C:\ZBStageKeep\StageKeepEngine.exe" >nul
 if errorlevel 1 (echo [!] 复制计算程序失败 / helper copy failed & goto done)
 echo [OK] 计算程序 / helper -^> C:\ZBStageKeep

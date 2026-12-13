@@ -102,3 +102,17 @@ if __name__ == "__main__":
         print(job(sys.argv[2], body, int(sys.argv[4]) if len(sys.argv) > 4 else 180))
     elif cmd == "shot":
         print(shot(sys.argv[2]))
+
+
+def nv(steps, wait=300):
+    """real input inside the guest (jobs/nv.ps1): steps separated by | e.g. "click 100 200|drag 1 2 3 4|shot a" """
+    body = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "jobs", "nv.ps1"), encoding="ascii").read()
+    r = job("nv", body.replace("__STEPS__", steps.replace("|", "\n")), wait)
+    for line in steps.split("|"):
+        if line.strip().startswith("shot "):
+            n = line.split()[1]
+            src = os.path.join(STAGE, "shot_%s.png" % n)
+            if os.path.exists(src):
+                small = src[:-4] + "_s.png"
+                subprocess.run([PY, "-c", "from PIL import Image;im=Image.open(r'%s');im.thumbnail((1600,1600));im.save(r'%s')" % (src, small)])
+    return r

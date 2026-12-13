@@ -43,6 +43,12 @@ TEXT = {
     "T_LOAD":  ("After that operation, press this: the stages are put back on the new mesh.",
                 "操作做完后按这个，把阶段装回新模型上。"),
     "T_HELP":  ("Short instructions.", "简单说明。"),
+    "L_RPS":   ("Start New Target",          "开始改终止"),
+    "L_RPE":   ("Save New Target",           "存为新终止"),
+    "T_RPS":   ("To change only the Target pose (Home stays): press this first. It goes to Target; then turn / move it with the Gizmo.",
+                "只想改终止位置（起始不动）时先按这个：会切到终止位置，然后用移动轴随便转、挪。"),
+    "T_RPE":   ("After turning it, press this: the pose you see becomes the new Target stage, Home stays where it was.",
+                "转好后按这个：现在的位置变成新的终止阶段，起始阶段不变。"),
     # 运行时消息
     "M_OK":    ("OK", "知道了"),
     "M_YES":   ("Weld anyway", "直接焊接"),
@@ -90,6 +96,25 @@ TEXT = {
                 "【记住阶段 / 恢复阶段】用于其他会丢阶段的操作（DynaMesh、ZRemesher 等）：先按记住，做完操作再按恢复。"),
     "M_HELP3": ("Needs: Edit mode, no subdivision levels, Home and Target stages stored.",
                 "要求：编辑模式、没有细分级别、已存起始和终止两个阶段。"),
+    "M_HELP4": ("Change only the Target pose: press Start New Target (it goes to Target), turn / move it with the Gizmo, press Save New Target. Home stays. Subdivision levels are fine.",
+                "【只改终止位置】先按「开始改终止」，用移动轴转/挪，再按「存为新终止」：\n只换终止，起始不动。有细分级别也可以。"),
+    "M_RPSTART": ("Home remembered. You are on Target now: turn / move it with the Gizmo, then press Save New Target. Home will not move.",
+                  "已记住起始位置，现在在终止位置。\n用移动轴转/挪好以后，按「存为新终止」。起始位置不会变。"),
+    "M_RPMOVED": ("Note: this SubTool was moved after its stages were stored, so the remembered Home moved too. If Home is wrong: Switch Stage to Home, put it right, press Start New Target again.",
+                  "注意：这个子工具存完阶段后被挪动过，记住的起始也跟着偏了。起始不对的话：切到起始摆正，再按一次「开始改终止」。"),
+    "M_RPNOREC": ("Nothing remembered for this SubTool. Press Start New Target first, turn it, then press Save New Target.",
+                  "还没有记录。先按「开始改终止」，转好后再按「存为新终止」。"),
+    "M_RPCOUNT": ("The points of this SubTool changed since Start New Target (topology changed). Press Start New Target again.",
+                  "这个子工具的点数和开始时不一样（中间改过拓扑），请重新按「开始改终止」。"),
+    "M_RPSAME":  ("It is still at the remembered Home pose, so nothing was changed. Turn it to the new Target pose first.",
+                  "现在的位置和记住的起始一样，没有改动。请先把它转到新的终止位置。"),
+    "M_RPDONE":  ("Done! The Target stage is now this pose and Home did not move. Use Switch Stage to check.",
+                  "完成！终止阶段已换成现在的位置，起始阶段没变。可以按 Switch Stage 切换检查。"),
+    "M_RPFAIL":  ("New Target failed. Code: ", "改终止失败，代码："),
+    "M_RPDEL":   ("Done, but a helper SubTool named SK_tmp could not be deleted. Please delete it by hand.",
+                  "已完成，但临时子工具 SK_tmp 没能自动删除，请手动删除它。"),
+    "M_RPDEF":   ("Note: the shape also changed since Start New Target; the new Target uses the best overall turn / move.",
+                  "注意：开始之后形状也改过，新终止按整体转动/移动的最佳匹配算。"),
 }
 
 # 日本語（キーは TEXT と同じ）
@@ -103,6 +128,10 @@ JA = {
     "T_SAVE":  "ステージが消える他の操作（DynaMesh、ZRemesher、ブーリアンなど）の前に、まずこれを押します。",
     "T_LOAD":  "操作が終わったらこれを押すと、新しいメッシュにステージを戻します。",
     "T_HELP":  "簡単な説明。",
+    "L_RPS":   "Target変更を開始",
+    "L_RPE":   "新Targetを保存",
+    "T_RPS":   "Homeを動かさずTargetだけ変えたい時、まずこれを押します（Targetに切り替わります）。その後ギズモで回転・移動します。",
+    "T_RPE":   "回したらこれを押します。今の位置が新しいTargetステージになり、Homeは変わりません。",
     "M_OK":    "OK",
     "M_YES":   "そのまま溶接",
     "M_NO":    "キャンセル",
@@ -128,6 +157,16 @@ JA = {
     "M_HELP1": "【ミラー溶接でステージ保持】ステージのあるサブツールを選んで一度押せば完了。",
     "M_HELP2": "【記憶/復元】ステージが消える他の操作（DynaMesh、ZRemesherなど）：先に記憶、操作後に復元を押します。",
     "M_HELP3": "条件：Edit モード、サブディビジョンなし、Home と Target の両ステージが保存済み。",
+    "M_HELP4": "【Targetだけ変更】「Target変更を開始」（Targetに切り替わります）→ギズモで回転・移動→「新Targetを保存」。Homeは動きません。サブディビジョンがあっても可。",
+    "M_RPSTART": "Home（起点）を記憶しました。今はTargetです。ギズモで回転・移動してから「新Targetを保存」を押してください。Homeは動きません。",
+    "M_RPMOVED": "注意：ステージ保存後に動かされたため、記憶したHomeもずれています。違う時はHomeに切り替えて直し、もう一度「Target変更を開始」を押してください。",
+    "M_RPNOREC": "記録がありません。先に「Target変更を開始」を押し、回してから「新Targetを保存」を押してください。",
+    "M_RPCOUNT": "開始時から点数が変わっています（トポロジー変更）。もう一度「Target変更を開始」を押してください。",
+    "M_RPSAME":  "まだ記憶したHomeの位置のままなので、何も変えていません。先に新しいTargetの位置へ回してください。",
+    "M_RPDONE":  "完了！Targetステージを今の位置に変えました。Homeはそのままです。Switch Stageで確認できます。",
+    "M_RPFAIL":  "Targetの変更に失敗しました。コード：",
+    "M_RPDEL":   "完了しましたが、一時サブツールSK_tmpを自動で削除できませんでした。手動で削除してください。",
+    "M_RPDEF":   "注意：開始後に形も変わっています。新しいTargetは全体の回転・移動の最適値で計算しました。",
 }
 assert set(JA) == set(TEXT), set(JA) ^ set(TEXT)
 
@@ -170,7 +209,8 @@ def build(ver, lang):
     w("// Helper: %sStageKeepEngine.exe reads job.txt, writes report.txt." % BASE)
     w("[IConfig,%s]" % ver)
     nums = ["SKIDX", "SKRES", "SKVC", "SKI", "SKST", "SKOFF", "SKLEN", "SKANS", "SKMISS",
-            "SKOK", "SKDEF", "SKN", "SKJ", "SKRET", "SKV1", "SKV2", "SKV3", "SKV4", "SKV5", "SKV6", "SKSAME", "SKTOL", "SKMOVED", "SKQUD", "SKTRI", "SKMRG", "SKGRP", "SKT2Q", "SKIWELD", "SKSOLO", "SKH1", "SKH2", "SKH3", "SKH4", "SKH5", "SKH6"]
+            "SKOK", "SKDEF", "SKN", "SKJ", "SKRET", "SKV1", "SKV2", "SKV3", "SKV4", "SKV5", "SKV6", "SKSAME", "SKTOL", "SKMOVED", "SKQUD", "SKTRI", "SKMRG", "SKGRP", "SKT2Q", "SKIWELD", "SKSOLO", "SKH1", "SKH2", "SKH3", "SKH4", "SKH5", "SKH6",
+            "SKLV", "SKALLOWSD", "SKC0", "SKC1", "SKC2", "SKSRC", "SKHNEW", "SKHA", "SKHB", "SKDELF", "SKRPOK", "SKDEF2"]
     for n in nums:
         w("[VarDef,%s,0]" % n)
     w("[VarDef,SKSTAT(256)]")
@@ -178,7 +218,8 @@ def build(ver, lang):
         w("[VarDef,SKB%s(256)]" % arr)
     strs = ["SKPAL", "SKMSG", "SKNL", "SKLINE", "SKNAME", "SKTMP", "SKCODE", "SKFILE", "SKMISSTXT",
             "SKB1", "SKB2", "SKB3", "SKB4", "SKBASE", "SKENG", "SKJOB", "SKREP",
-            "SKCUR", "SKHOME", "SKTARG", "SKWELD", "SKOUTH", "SKOUTT", "SKMODE", "SKPOSE", "SKOTH", "SKPRB", "SKWHERE"]
+            "SKCUR", "SKHOME", "SKTARG", "SKWELD", "SKOUTH", "SKOUTT", "SKMODE", "SKPOSE", "SKOTH", "SKPRB", "SKWHERE",
+            "SKSUB", "SKNEW", "SKVN", "SKVH", "SKT0", "SKT1", "SKT2", "SKB5", "SKB6"]
     for s in strs:
         w('[VarDef,%s,""]' % s)
     w('[VarSet,SKBASE,"%s"]' % BASE)
@@ -225,9 +266,16 @@ BODY = r'''
     [If,([StrFind,".",#SKTMP]=0),[VarSet,SKNAME,[StrExtract,#SKNAME,0,(SKLEN-2)]]]
   ]
   [VarSet,SKFILE,[StrMerge,#SKNAME,".obj"]]
-  [VarSet,SKCUR,[StrMerge,#SKBASE,"cur/",#SKFILE]]
-  [VarSet,SKHOME,[StrMerge,#SKBASE,"home/",#SKFILE]]
-  [VarSet,SKTARG,[StrMerge,#SKBASE,"target/",#SKFILE]]
+  // SKSUB = "" (Remember / Restore / weld) or "rp/" (New Target)
+  [VarSet,SKCUR,[StrMerge,#SKBASE,#SKSUB,"cur/",#SKFILE]]
+  [VarSet,SKHOME,[StrMerge,#SKBASE,#SKSUB,"home/",#SKFILE]]
+  [VarSet,SKTARG,[StrMerge,#SKBASE,#SKSUB,"target/",#SKFILE]]
+  [VarSet,SKNEW,[StrMerge,#SKBASE,"rp/new/",#SKFILE]]
+  [VarSet,SKVN,[StrMerge,#SKBASE,"rp/vn/",#SKFILE]]
+  [VarSet,SKVH,[StrMerge,#SKBASE,"rp/vh/",#SKFILE]]
+  [VarSet,SKT0,[StrMerge,#SKBASE,"rp/t0/SK_tmp.obj"]]
+  [VarSet,SKT1,[StrMerge,#SKBASE,"rp/t1/SK_tmp.obj"]]
+  [VarSet,SKT2,[StrMerge,#SKBASE,"rp/t2/SK_tmp.obj"]]
   [VarSet,SKWELD,[StrMerge,#SKBASE,"weld/",#SKFILE]]
   [VarSet,SKOUTH,[StrMerge,#SKBASE,"outH/",#SKFILE]]
   [VarSet,SKOUTT,[StrMerge,#SKBASE,"outT/",#SKFILE]]
@@ -248,19 +296,31 @@ BODY = r'''
   [If,[IExists,"Tool:Import"],,[VarInc,SKMISS][VarSet,SKMISSTXT,[StrMerge,#SKMISSTXT," Import"]]]
 ]
 
+// extra buttons for New Target
+[RoutineDef,SKCheckButtons2,
+  [If,[IExists,"Tool:Geometry:S.Copy"],,[VarInc,SKMISS][VarSet,SKMISSTXT,[StrMerge,#SKMISSTXT," S.Copy"]]]
+  [If,[IExists,"Tool:Geometry:S.Paste"],,[VarInc,SKMISS][VarSet,SKMISSTXT,[StrMerge,#SKMISSTXT," S.Paste"]]]
+  [If,[IExists,"Tool:SubTool:Extract"],,[VarInc,SKMISS][VarSet,SKMISSTXT,[StrMerge,#SKMISSTXT," Extract"]]]
+  [If,[IExists,"Tool:SubTool:Accept"],,[VarInc,SKMISS][VarSet,SKMISSTXT,[StrMerge,#SKMISSTXT," Accept"]]]
+  [If,[IExists,"Tool:SubTool:Delete"],,[VarInc,SKMISS][VarSet,SKMISSTXT,[StrMerge,#SKMISSTXT," Delete"]]]
+  [If,[IExists,"Tool:Masking:Inverse"],,[VarInc,SKMISS][VarSet,SKMISSTXT,[StrMerge,#SKMISSTXT," Inverse"]]]
+]
+
 // SKRES = 1 when the selected SubTool can be processed
 [RoutineDef,SKPreflight,
   [RoutineCall,SKInitStrings]
   [VarSet,SKNL,[StrFromAsc,10]]
   [VarSet,SKRES,0]
   [RoutineCall,SKCheckButtons]
+  [If,(SKALLOWSD=1),[RoutineCall,SKCheckButtons2]]
   [If,(SKMISS>0),
     [VarSet,SKMSG,[StrMerge,#M_MISS,#SKMISSTXT]][RoutineCall,SKNote]
   ,
     [If,([IGet,"Transform:Edit"]=0)||([SubToolGetCount]<1),
       [VarSet,SKMSG,#M_EDIT][RoutineCall,SKNote]
     ,
-      [If,([IGetMax,"Tool:Geometry:SDiv"]>1),
+      [VarSet,SKLEN,[IGetMax,"Tool:Geometry:SDiv"]]
+      [If,(SKLEN>1)&&(SKALLOWSD=0),
         [VarSet,SKMSG,#M_SDIV][RoutineCall,SKNote]
       ,
         [If,[FileExists,#SKENG],
@@ -440,7 +500,8 @@ BODY = r'''
   [VarSet,SKOFF,0]
   [VarSet,SKPOSE,"N"]
   [VarSet,SKDEF,0]
-  [VarSet,SKLINE,[StrMerge,"mode=",#SKMODE,#SKNL,"name=",#SKNAME,#SKNL,"end=1",#SKNL]]
+  [VarSet,SKLINE,[StrMerge,"mode=",#SKMODE,#SKNL,"sub=",#SKSUB,#SKNL]]
+  [VarSet,SKLINE,[StrMerge,#SKLINE,"name=",#SKNAME,#SKNL,"end=1",#SKNL]]
   [VarSet,SKLEN,[StrLength,#SKLINE]]
   [MemWriteString,SKJM,#SKLINE,0,0]
   [MemResize,SKJM,SKLEN]
@@ -512,6 +573,7 @@ BODY = r'''
 
 // ------------------------------------------------------------------ button actions
 [RoutineDef,SKDoWeld,
+  [VarSet,SKSUB,""][VarSet,SKALLOWSD,0]
   [RoutineCall,SKPreflight]
   [If,(SKRES=1),
     [If,[IsEnabled,"Tool:Geometry:Mirror And Weld"],,
@@ -587,6 +649,7 @@ BODY = r'''
 ]
 
 [RoutineDef,SKDoSave,
+  [VarSet,SKSUB,""][VarSet,SKALLOWSD,0]
   [RoutineCall,SKPreflight]
   [If,(SKRES=1),
     [If,[IsEnabled,"Tool:Geometry:Switch Stage"],
@@ -602,6 +665,7 @@ BODY = r'''
 ]
 
 [RoutineDef,SKDoLoad,
+  [VarSet,SKSUB,""][VarSet,SKALLOWSD,0]
   [RoutineCall,SKPreflight]
   [If,(SKRES=1),
     [If,[FileExists,#SKCUR]&&[FileExists,#SKHOME]&&[FileExists,#SKTARG],
@@ -615,12 +679,183 @@ BODY = r'''
   ]
 ]
 
+// ------------------------------------------------------------------ New Target
+// ZBrush keeps ONE world transform D (Home -> Target) per SubTool plus which stage it is on.
+// Turning a SubTool on Target never changes D (so Home moves too), and Home Stage / Target
+// Stage cannot be stored again once both exist. S.Copy / S.Paste copy D from another SubTool
+// and mark the pasted one as "on Home". So: two fresh helper SubTools (Extract) get
+// D1 = now -> Home and D2 = Home -> now; paste D1, Switch (-> Home), paste D2, Switch (-> now,
+// on Target). ZBrush itself moves the SubTool, so levels, colors and masks are untouched.
+
+// work on the lowest subdivision level (fast export, same point count at Start and Save)
+[RoutineDef,SKLowOn,
+  [VarSet,SKLV,[IGet,"Tool:Geometry:SDiv"]]
+  [VarSet,SKLEN,[IGetMax,"Tool:Geometry:SDiv"]]
+  [If,(SKLEN>1),[ISet,"Tool:Geometry:SDiv",1]]
+]
+[RoutineDef,SKLowOff,
+  [If,(SKLV>1),[ISet,"Tool:Geometry:SDiv",SKLV]]
+]
+
+// new SubTool without stages, extracted from the selected one -> SKHNEW (-1 if none).
+// The selected SubTool keeps its mask: Inverse, Extract the masked part, Inverse back.
+[RoutineDef,SKFresh,
+  [VarSet,SKSRC,[SubToolGetActiveIndex]]
+  [VarSet,SKC1,[SubToolGetCount]]
+  [VarSet,SKHNEW,-1]
+  [IPress,"Tool:Masking:Inverse"]
+  [IPress,"Tool:SubTool:Extract"]
+  [IPress,"Tool:SubTool:Accept"]
+  [VarSet,SKC2,[SubToolGetCount]]
+  [If,(SKC2>SKC1),[VarSet,SKHNEW,[SubToolGetActiveIndex]]]
+  [SubToolSelect,SKSRC]
+  [IPress,"Tool:Masking:Inverse"]
+]
+
+// delete the selected helper; the "not undoable" note is answered with its 2nd button (OK)
+[RoutineDef,SKDelSel,
+  [VarSet,SKC1,[SubToolGetCount]]
+  [IKeyPress,'2',[IPress,"Tool:SubTool:Delete"]]
+  [VarSet,SKC2,[SubToolGetCount]]
+  [If,(SKC2=SKC1),
+    [IKeyPress,13,[IPress,"Tool:SubTool:Delete"]]
+    [VarSet,SKC2,[SubToolGetCount]]
+  ]
+  [If,(SKC2=SKC1),[VarSet,SKDELF,1]]
+]
+
+// SubTool SKIDX (shown alone, lowest level) gets Home = rp/home, Target = its current pose.
+// SKRPOK = 1 when both stagers were pasted.
+[RoutineDef,SKRepose,
+  [VarSet,SKRPOK,0]
+  [VarSet,SKDELF,0]
+  [VarSet,SKHA,-1][VarSet,SKHB,-1]
+  [SubToolSelect,SKIDX]
+  [RoutineCall,SKFresh]
+  [VarSet,SKHA,SKHNEW]
+  [If,(SKHA>=0),
+    [SubToolSelect,SKHA]
+    [VarSet,SKTMP,#SKT0][RoutineCall,SKImport]
+    [RoutineCall,SKFresh]
+    [VarSet,SKHB,SKHNEW]
+  ]
+  [If,(SKHB>=0),
+    // helper B: D1 = now -> Home; paste it, Switch Stage takes the SubTool to Home
+    [SubToolSelect,SKHB]
+    [VarSet,SKTMP,#SKT0][RoutineCall,SKImport]
+    [IPress,"Tool:Geometry:Home Stage"]
+    [VarSet,SKTMP,#SKT1][RoutineCall,SKImport]
+    [IPress,"Tool:Geometry:Target Stage"]
+    [IPress,"Tool:Geometry:S.Copy"]
+    [SubToolSelect,SKIDX]
+    [IPress,"Tool:Geometry:S.Paste"]
+    [IPress,"Tool:Geometry:Switch Stage"]
+    // helper A: D2 = Home -> now; paste it on the SubTool at Home, Switch Stage -> Target
+    [SubToolSelect,SKHA]
+    [IPress,"Tool:Geometry:Home Stage"]
+    [VarSet,SKTMP,#SKT2][RoutineCall,SKImport]
+    [IPress,"Tool:Geometry:Target Stage"]
+    [IPress,"Tool:Geometry:S.Copy"]
+    [SubToolSelect,SKIDX]
+    [IPress,"Tool:Geometry:S.Paste"]
+    [IPress,"Tool:Geometry:Switch Stage"]
+    [VarSet,SKRPOK,1]
+  ,
+    [VarSet,SKCODE,"EXTRACT"]
+  ]
+  // helpers away, the later one first (indices stay valid)
+  [If,(SKHB>=0),[SubToolSelect,SKHB][RoutineCall,SKDelSel]]
+  [If,(SKHA>=0),[SubToolSelect,SKHA][RoutineCall,SKDelSel]]
+  [SubToolSelect,SKIDX]
+]
+
+[RoutineDef,SKDoRpStart,
+  [VarSet,SKSUB,"rp/"][VarSet,SKALLOWSD,1]
+  [RoutineCall,SKPreflight]
+  [If,(SKRES=1),
+    [If,[IsEnabled,"Tool:Geometry:Switch Stage"],
+      [NoteBar,#M_WORK,0.3]
+      [VarSet,SKMODE,"prep"][RoutineCall,SKRunEngine]
+      [RoutineCall,SKLowOn]
+      [RoutineCall,SKRemember]
+      [SubToolSelect,SKIDX]
+      [If,(SKOK=1),
+        [VarSet,SKMODE,"which"][RoutineCall,SKRunEngine]
+        [SubToolSelect,SKIDX]
+        // on Home -> go to Target, the pose to change
+        [If,(SKOK=1)&&([StrFind,"H",#SKPOSE]=0),[IPress,"Tool:Geometry:Switch Stage"]]
+      ]
+      [RoutineCall,SKLowOff]
+      [NoteBar,"",1]
+      [If,(SKOK=1),
+        [If,([StrFind,"N",#SKPOSE]=0),[VarSet,SKMSG,#M_RPMOVED][RoutineCall,SKNote]]
+        [VarSet,SKMSG,#M_RPSTART][RoutineCall,SKNote]
+      ,
+        [VarSet,SKMSG,[StrMerge,#M_RPFAIL,#SKCODE]][RoutineCall,SKNote]
+      ]
+    ,
+      [VarSet,SKMSG,#M_NOSTG][RoutineCall,SKNote]
+    ]
+  ]
+]
+
+[RoutineDef,SKDoRpSave,
+  [VarSet,SKSUB,"rp/"][VarSet,SKALLOWSD,1]
+  [RoutineCall,SKPreflight]
+  [If,(SKRES=1),
+    [If,[FileExists,#SKHOME],,
+      [VarSet,SKRES,0]
+      [VarSet,SKMSG,#M_RPNOREC][RoutineCall,SKNote]
+    ]
+  ]
+  [If,(SKRES=1),
+    [NoteBar,#M_WORK,0.2]
+    [VarSet,SKMODE,"prep"][RoutineCall,SKRunEngine]
+    [RoutineCall,SKLowOn]
+    [RoutineCall,SKSoloOn]
+    [VarSet,SKTMP,#SKNEW][RoutineCall,SKExport]
+    [VarSet,SKMODE,"repose"][RoutineCall,SKRunEngine]
+    [VarSet,SKDEF2,SKDEF]
+    [VarSet,SKRPOK,0]
+    [If,(SKOK=1),
+      [NoteBar,#M_WORK,0.5]
+      [RoutineCall,SKRepose]
+    ]
+    [If,(SKRPOK=1),
+      // check: now on the new Target; one Switch Stage must give the remembered Home
+      [NoteBar,#M_WORK,0.8]
+      [SubToolSelect,SKIDX]
+      [VarSet,SKTMP,#SKVN][RoutineCall,SKExport]
+      [IPress,"Tool:Geometry:Switch Stage"]
+      [VarSet,SKTMP,#SKVH][RoutineCall,SKExport]
+      [IPress,"Tool:Geometry:Switch Stage"]
+      [VarSet,SKMODE,"verify"][RoutineCall,SKRunEngine]
+    ]
+    [RoutineCall,SKSoloOff]
+    [RoutineCall,SKLowOff]
+    [NoteBar,"",1]
+    [If,(SKRPOK=1)&&(SKOK=1),
+      [If,(SKDELF=1),[VarSet,SKMSG,#M_RPDEL],[VarSet,SKMSG,#M_RPDONE]]
+      [RoutineCall,SKNote]
+      [If,(SKDEF2=1),[VarSet,SKMSG,#M_RPDEF][RoutineCall,SKNote]]
+    ,
+      [VarSet,SKMSG,[StrMerge,#M_RPFAIL,#SKCODE]]
+      [If,([StrFind,"COUNT",#SKCODE]=0),[VarSet,SKMSG,#M_RPCOUNT]]
+      [If,([StrFind,"SAMEPOSE",#SKCODE]=0),[VarSet,SKMSG,#M_RPSAME]]
+      [If,([StrFind,"NOREC",#SKCODE]=0),[VarSet,SKMSG,#M_RPNOREC]]
+      [RoutineCall,SKNote]
+    ]
+  ]
+]
+
 // ------------------------------------------------------------------ UI
 [VarSet,SKPAL,[StrMerge,"ZPlugin:",#L_PAL]]
 [VarSet,SKB1,[StrMerge,#SKPAL,":",#L_WELD]]
 [VarSet,SKB2,[StrMerge,#SKPAL,":",#L_SAVE]]
 [VarSet,SKB3,[StrMerge,#SKPAL,":",#L_LOAD]]
 [VarSet,SKB4,[StrMerge,#SKPAL,":",#L_HELP]]
+[VarSet,SKB5,[StrMerge,#SKPAL,":",#L_RPS]]
+[VarSet,SKB6,[StrMerge,#SKPAL,":",#L_RPE]]
 
 [ISubPalette,#SKPAL]
 
@@ -642,6 +877,18 @@ BODY = r'''
   [RoutineCall,SKDoLoad]
 ,,0.5,,,]
 
+[IButton,#SKB5,#T_RPS,
+  [IShowActions,0]
+  [IConfig,__VER__]
+  [RoutineCall,SKDoRpStart]
+,,0.5,,,]
+
+[IButton,#SKB6,#T_RPE,
+  [IShowActions,0]
+  [IConfig,__VER__]
+  [RoutineCall,SKDoRpSave]
+,,0.5,,,]
+
 [IButton,#SKB4,#T_HELP,
   [IShowActions,0]
   [IConfig,__VER__]
@@ -649,6 +896,7 @@ BODY = r'''
   [VarSet,SKNL,[StrFromAsc,10]]
   [VarSet,SKMSG,[StrMerge,#M_HELP1,#SKNL,#SKNL,#M_HELP3]][RoutineCall,SKNote]
   [VarSet,SKMSG,#M_HELP2][RoutineCall,SKNote]
+  [VarSet,SKMSG,#M_HELP4][RoutineCall,SKNote]
 ,,1,,,]
 '''
 

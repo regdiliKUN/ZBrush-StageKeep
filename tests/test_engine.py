@@ -108,10 +108,102 @@ def run_case(base, name, planar, deform):
     return rep, eH, eT, src == dst, len(outT) == len(full)
 
 
+def job(base, text):
+    with open(os.path.join(base, "job.txt"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+    subprocess.run([EXE, base], check=True)
+    return open(os.path.join(base, "report.txt"), encoding="utf-8").read().strip()
+
+
+def run_repose(base, name, sculpt):
+    """New Target: H remembered, user turned the part on Target to N.
+    ZBrush model (checked in the VM, 2025.0.1): a SubTool keeps one transform D (Home->Target);
+    S.Paste copies D and marks the SubTool as on Home; Switch from Home applies D."""
+    zf = lambda x, y: 0.3 * math.sin(3 * x) + 0.2 * y * y
+    xs = [i / 10 - 0.5 for i in range(11)]
+    ys = [j / 8 for j in range(9)]
+    part, pf = grid(xs, ys, zf)
+    H = [apply(([[1, 0, 0], [0, 1, 0], [0, 0, 1]], 1.0, [0, 0, 0]), p) for p in part]
+    turn = (rot((0.2, 1, 0.4), 0.8), 1.0, [1.5, 3.0, -2.0])
+    N = [apply(turn, p) for p in H]
+    if sculpt:
+        N = [[p[0], p[1], p[2] + 0.002 * math.sin(7 * p[0])] for p in N]
+    write_obj(os.path.join(base, "rp", "home", name + ".obj"), H, pf)
+    write_obj(os.path.join(base, "rp", "new", name + ".obj"), N, pf)
+    rep = job(base, "mode=repose\nsub=rp/\nname=%s\nend=1\n" % name)
+    if not rep.startswith("SK_OK"):
+        return rep, 9, 9, ""
+    x0 = read_verts(os.path.join(base, "rp", "t0", "SK_tmp.obj"))
+    x1 = read_verts(os.path.join(base, "rp", "t1", "SK_tmp.obj"))
+    x2 = read_verts(os.path.join(base, "rp", "t2", "SK_tmp.obj"))
+
+    # ZBrush's D from a helper = rigid fit Home->Target of its points; recover it exactly from
+    # 4 corners (the box is not planar): solve p' = A p + t with the first 4 points
+    def solve(src, dst):
+        import itertools
+        # affine from 4 point pairs (exact for a rigid map)
+        M = [[src[i][0] - src[0][0], src[i][1] - src[0][1], src[i][2] - src[0][2]] for i in (1, 2, 4)]
+        D = [[dst[i][0] - dst[0][0], dst[i][1] - dst[0][1], dst[i][2] - dst[0][2]] for i in (1, 2, 4)]
+        # A = D^T * inv(M^T)
+        def inv3(m):
+            a, b, c = m[0]; d, e, f = m[1]; g, h, i = m[2]
+            det = a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g)
+            return [[(e * i - f * h) / det, (c * h - b * i) / det, (b * f - c * e) / det],
+                    [(f * g - d * i) / det, (a * i - c * g) / det, (c * d - a * f) / det],
+                    [(d * h - e * g) / det, (b * g - a * h) / det, (a * e - b * d) / det]]
+        MT = [list(r) for r in zip(*M)]
+        DT = [list(r) for r in zip(*D)]
+        iMT = inv3(MT)
+        A = [[sum(DT[r][k] * iMT[k][c] for k in range(3)) for c in range(3)] for r in range(3)]
+        t = [dst[0][r] - sum(A[r][k] * src[0][k] for k in range(3)) for r in range(3)]
+        return lambda p: [sum(A[r][k] * p[k] for k in range(3)) + t[r] for r in range(3)]
+
+    D1 = solve(x0, x1)
+    D2 = solve(x0, x2)
+    atH = [D1(p) for p in N]          # paste D1 on the part at N, Switch Stage
+    atN = [D2(p) for p in atH]        # paste D2 on it at H, Switch Stage
+    eH = max(math.dist(a, b) for a, b in zip(atH, H))
+    eN = max(math.dist(a, b) for a, b in zip(atN, N))
+    # verify mode: vn = at N, vh = after Switch = D2^-1(N)
+    write_obj(os.path.join(base, "rp", "vn", name + ".obj"), atN, pf)
+    write_obj(os.path.join(base, "rp", "vh", name + ".obj"), atH, pf)
+    ver = job(base, "mode=verify\nsub=rp/\nname=%s\nend=1\n" % name)
+    return rep, eH, eN, ver
+
+
 def main():
     base = tempfile.mkdtemp(prefix="sk_test_")
     ok = True
     try:
+        rep = job(base, "mode=prep\nname=x\nend=1\n")
+        good = rep == "SK_OK 0 N" and os.path.isdir(os.path.join(base, "rp", "t2"))
+        print("prep ->", rep, "PASS" if good else "FAIL")
+        ok &= good
+        for name, sculpt, want in (("Head", False, "SK_OK 0 N"), ("头部", False, "SK_OK 0 N"), ("Sculpted", True, "SK_OK 1 N")):
+            rep, eH, eN, ver = run_repose(base, name, sculpt)
+            done = os.path.exists(os.path.join(base, "rp", "done", name + ".obj"))
+            good = rep == want and ver == "SK_OK 0 OK" and done and (sculpt or (eH < 1e-6 and eN < 1e-6))
+            ok &= good
+            print("repose %-8s report=%-9s back-to-Home=%.1e new-Target=%.1e verify=%s %s"
+                  % (name, rep, eH, eN, ver, "PASS" if good else "FAIL"))
+        # same pose (user pressed Save without turning it) and no record
+        xs = [i / 4 for i in range(5)]
+        g, gf = grid(xs, xs, lambda x, y: x * y)
+        write_obj(os.path.join(base, "rp", "home", "Same.obj"), g, gf)
+        write_obj(os.path.join(base, "rp", "new", "Same.obj"), g, gf)
+        rep = job(base, "mode=repose\nsub=rp/\nname=Same\nend=1\n")
+        print("same pose ->", rep, "PASS" if rep == "SK_ER SAMEPOSE" else "FAIL")
+        ok &= rep == "SK_ER SAMEPOSE"
+        rep = job(base, "mode=repose\nsub=rp/\nname=Nothing\nend=1\n")
+        print("no record ->", rep, "PASS" if rep == "SK_ER NOREC" else "FAIL")
+        ok &= rep == "SK_ER NOREC"
+        # which with sub=rp/
+        for d in ("cur", "home", "target"):
+            write_obj(os.path.join(base, "rp", d, "W.obj"), g if d != "target" else [[p[0] + 3, p[1], p[2]] for p in g], gf)
+        rep = job(base, "mode=which\nsub=rp/\nname=W\nend=1\n")
+        print("which rp/ ->", rep, "PASS" if rep == "SK_OK 0 H" else "FAIL")
+        ok &= rep == "SK_OK 0 H"
+
         for name, planar, deform, want in (("Body", False, False, "SK_OK 0 H"),
                                            ("Plate", True, False, "SK_OK 0 H"),
                                            ("身体", False, False, "SK_OK 0 H"),

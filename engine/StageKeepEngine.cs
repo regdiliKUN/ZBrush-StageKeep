@@ -16,6 +16,8 @@
 //                                            SK_ER <CODE>
 // mode=which: only the pose (needs cur/home/target, no weld)
 // mode=mid: is the open seam of home/<name>.obj on a center plane (see Mid)
+// mode=prep: create the working folders
+// mode=repose / verify: the New Target buttons (see Repose); sub=rp/ moves cur/home/target there
 // Each stage is fitted as  y = s*R*x + t  (rotation + uniform scale + translation, Horn's
 // quaternion method) from cur to home and from cur to target, then applied to the new mesh.
 //
@@ -78,12 +80,18 @@ static class StageKeepEngine
 
         string mode;
         if (!job.TryGetValue("mode", out mode)) mode = "apply";
+        // sub = "" for Remember/Restore and the weld, "rp/" for the New Target buttons
+        string sub;
+        if (!job.TryGetValue("sub", out sub)) sub = "";
+        if (mode == "prep") return Prep(bas);
         if (mode == "label") return Label(bas, file);
         if (mode == "mid") return Mid(Path.Combine(bas, "home", file));
+        if (mode == "repose") return Repose(bas, file);
+        if (mode == "verify") return Verify(bas, file);
 
-        var cur = ReadVerts(Path.Combine(bas, "cur", file), "NOCUR");
-        var home = ReadVerts(Path.Combine(bas, "home", file), "NOHOME");
-        var targ = ReadVerts(Path.Combine(bas, "target", file), "NOTARGET");
+        var cur = ReadVerts(Path.Combine(bas, sub + "cur", file), "NOCUR");
+        var home = ReadVerts(Path.Combine(bas, sub + "home", file), "NOHOME");
+        var targ = ReadVerts(Path.Combine(bas, sub + "target", file), "NOTARGET");
         if (cur.Count == 0 || cur.Count != home.Count || cur.Count != targ.Count) throw new SKError("COUNT");
 
         double diag = Diag(cur);
@@ -112,6 +120,106 @@ static class StageKeepEngine
             string.Format(IC, "name={0}\nverts={1}\ndiag={2}\nerrHome={3}\nerrTarget={4}\nscaleHome={5}\nscaleTarget={6}\n",
                 name, cur.Count, diag, errH, errT, simH.S, simT.S), new UTF8Encoding(false));
         return "SK_OK " + deformed + " " + pose;
+    }
+
+    // mode=prep. ZBrush cannot create folders and its OBJ export fails into a missing one.
+    static readonly string[] Dirs = {
+        "cur", "home", "target", "weld", "outH", "outT", "other", "probe",
+        "rp/cur", "rp/home", "rp/target", "rp/new", "rp/vn", "rp/vh", "rp/t0", "rp/t1", "rp/t2", "rp/done" };
+
+    static string Prep(string bas)
+    {
+        foreach (var d in Dirs) Directory.CreateDirectory(Path.Combine(bas, d));
+        return "SK_OK 0 N";
+    }
+
+    // ------------------------------------------------------------------ New Target
+    // ZBrush's Stager keeps ONE world-space transform D (Home -> Target) per SubTool plus which
+    // stage the SubTool is on; Switch Stage applies D or its inverse to the current points.
+    // Moving the SubTool never changes D, so after turning it on Target the Home moves too, and
+    // once both stages exist Home Stage / Target Stage cannot be stored again.
+    // S.Copy / S.Paste copy D from another SubTool and make the pasted one "on Home".
+    // So the plugin builds D on fresh helper SubTools and pastes it:
+    //   helper 1: Home X0, Target D1(X0), D1 = N -> H   (paste on the SubTool at N, Switch -> H)
+    //   helper 2: Home X0, Target D2(X0), D2 = H -> N   (paste on it at H, Switch -> N = Target)
+    // mode=repose: H = rp/home/<name>.obj (remembered by Start), N = rp/new/<name>.obj (now).
+    // Writes rp/t0|t1|t2/SK_tmp.obj = X0, D1(X0), D2(X0)  (a small box near the model).
+    static string Repose(string bas, string file)
+    {
+        var h = ReadVerts(Path.Combine(bas, "rp/home", file), "NOREC");
+        var n = ReadVerts(Path.Combine(bas, "rp/new", file), "NONEW");
+        if (h.Count == 0 || h.Count != n.Count) throw new SKError("COUNT");
+        double diag = Diag(n);
+        if (diag <= 0) throw new SKError("EMPTY");
+        if (MaxDist(h, n) <= diag * 1e-4) throw new SKError("SAMEPOSE");
+        double err;
+        Sim d2 = Fit(h, n, out err);
+        int deformed = err > diag * 1e-3 ? 1 : 0;
+
+        // X0: a small irregular box (not planar, no symmetry) at the model's centre
+        var c = Center(n);
+        double s = diag * 0.15;
+        double[][] box = {
+            new[] { 0.0, 0.0, 0.0 }, new[] { 1.0, 0.0, 0.0 }, new[] { 1.0, 0.7, 0.0 }, new[] { 0.0, 0.7, 0.0 },
+            new[] { 0.0, 0.0, 0.45 }, new[] { 1.0, 0.0, 0.45 }, new[] { 1.2, 0.8, 0.6 }, new[] { 0.0, 0.7, 0.45 } };
+        var x0 = new List<double[]>();
+        foreach (var b in box) x0.Add(new[] { c[0] + s * (b[0] - 0.5), c[1] + s * (b[1] - 0.4), c[2] + s * (b[2] - 0.25) });
+        int[][] faces = { new[] { 1, 4, 3, 2 }, new[] { 5, 6, 7, 8 }, new[] { 1, 2, 6, 5 },
+                          new[] { 2, 3, 7, 6 }, new[] { 3, 4, 8, 7 }, new[] { 4, 1, 5, 8 } };
+        var x1 = new List<double[]>(); var x2 = new List<double[]>();
+        foreach (var p in x0) { x1.Add(d2.Inverse(p)); x2.Add(d2.Apply(p)); }
+        WriteObj(Path.Combine(bas, "rp/t0", "SK_tmp.obj"), x0, faces);
+        WriteObj(Path.Combine(bas, "rp/t1", "SK_tmp.obj"), x1, faces);
+        WriteObj(Path.Combine(bas, "rp/t2", "SK_tmp.obj"), x2, faces);
+        File.WriteAllText(Path.Combine(bas, "rp", "last_repose.txt"),
+            string.Format(IC, "file={0}\nverts={1}\ndiag={2}\nfitErr={3}\nscale={4}\n", file, n.Count, diag, err, d2.S),
+            new UTF8Encoding(false));
+        return "SK_OK " + deformed + " N";
+    }
+
+    // mode=verify: rp/vn = the SubTool after New Target (must be N), rp/vh = after one Switch Stage
+    // (must be D2^-1(N), i.e. the remembered Home). On success the record moves to rp/done.
+    static string Verify(string bas, string file)
+    {
+        var h = ReadVerts(Path.Combine(bas, "rp/home", file), "NOREC");
+        var n = ReadVerts(Path.Combine(bas, "rp/new", file), "NONEW");
+        var vn = ReadVerts(Path.Combine(bas, "rp/vn", file), "NOVN");
+        var vh = ReadVerts(Path.Combine(bas, "rp/vh", file), "NOVH");
+        if (h.Count != n.Count || vn.Count != n.Count || vh.Count != n.Count) throw new SKError("COUNT");
+        double err;
+        Sim d2 = Fit(h, n, out err);
+        var back = new List<double[]>();
+        foreach (var p in n) back.Add(d2.Inverse(p));
+        double tol = Diag(n) * 1e-4;
+        double eN = MaxDist(vn, n), eH = MaxDist(vh, back);
+        File.WriteAllText(Path.Combine(bas, "rp", "last_verify.txt"),
+            string.Format(IC, "file={0}\nerrTarget={1}\nerrHome={2}\ntol={3}\n", file, eN, eH, tol), new UTF8Encoding(false));
+        if (eN > tol) throw new SKError("VERIFY_T");
+        if (eH > tol) throw new SKError("VERIFY_H");
+        string done = Path.Combine(bas, "rp/done", file);
+        if (File.Exists(done)) File.Delete(done);
+        File.Move(Path.Combine(bas, "rp/home", file), done);
+        return "SK_OK 0 OK";
+    }
+
+    static double[] Center(List<double[]> v)
+    {
+        double[] lo = { double.MaxValue, double.MaxValue, double.MaxValue };
+        double[] hi = { double.MinValue, double.MinValue, double.MinValue };
+        foreach (var p in v)
+            for (int k = 0; k < 3; k++) { lo[k] = Math.Min(lo[k], p[k]); hi[k] = Math.Max(hi[k], p[k]); }
+        return new[] { (lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2 };
+    }
+
+    static void WriteObj(string path, List<double[]> v, int[][] faces)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(path));
+        var sb = new StringBuilder();
+        foreach (var p in v)
+            sb.Append("v ").Append(p[0].ToString("R", IC)).Append(' ').Append(p[1].ToString("R", IC))
+              .Append(' ').Append(p[2].ToString("R", IC)).Append('\n');
+        foreach (var f in faces) sb.Append("f ").Append(string.Join(" ", f)).Append('\n');
+        File.WriteAllText(path, sb.ToString(), new UTF8Encoding(false));
     }
 
     // mode=label. ZBrush cannot tell which stage a SubTool is on, so the plugin:
@@ -287,6 +395,15 @@ static class StageKeepEngine
             for (int i = 0; i < 3; i++)
                 y[i] = S * (R[i, 0] * x[0] + R[i, 1] * x[1] + R[i, 2] * x[2]) + T[i];
             return y;
+        }
+        // x = R^T (y - T) / S
+        public double[] Inverse(double[] y)
+        {
+            var d = new[] { y[0] - T[0], y[1] - T[1], y[2] - T[2] };
+            var x = new double[3];
+            for (int i = 0; i < 3; i++)
+                x[i] = (R[0, i] * d[0] + R[1, i] * d[1] + R[2, i] * d[2]) / S;
+            return x;
         }
     }
 

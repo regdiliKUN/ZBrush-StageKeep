@@ -8,6 +8,7 @@ Until now you had to save a copy to keep the stages, weld, then copy the stages 
 - Supports **ZBrush 2022.0.5** and **ZBrush 2025.0.1** (tested)
 - **Chinese build** (Z插件 → 阶段保留) **English build** (ZPlugin → StageKeep) and **Japanese build** (Zプラグイン → ステージ保持, added in v1.0.1) with identical features
 - Besides Mirror And Weld, it also works with other operations that lose stages, such as DynaMesh, ZRemesher and Booleans ("Remember Stages" → do the operation → "Restore Stages")
+- **Change only the Target pose, Home stays** (v1.3.0): "Start New Target" → turn it with the Gizmo → "Save New Target". Handy for a head kept straight on Home for symmetric sculpting and turned on Target
 - No Python needed: the calculation program is a tiny exe
 
 > If you find it useful, please give it a ⭐ Star!
@@ -26,6 +27,7 @@ Until now you had to save a copy to keep the stages, weld, then copy the stages 
 |---|---|
 | **Mirror And Weld Keep Stages** | Select a SubTool that has Home/Target stages and press it |
 | **Remember Stages** / **Restore Stages** | Press "Remember" before DynaMesh, ZRemesher etc., and "Restore" afterwards |
+| **Start New Target** / **Save New Target** | Press "Start" (it goes to Target), turn / move it with the Gizmo, press "Save": only the Target stage changes, Home stays. Subdivision levels are fine |
 | **How To Use** | Shows a short guide |
 
 Requirements: Edit mode; the SubTool has no subdivision levels (ZBrush's own Mirror And Weld requires this too); both Home and Target stages are stored.
@@ -46,7 +48,9 @@ Stages that differ only by move, rotate and scale are restored exactly. If there
 
 How ZBrush Stager works, as found by testing (same in 2022 and 2025):
 - A stage stores a whole-object transform. ZBrush remembers which stage you are currently at, and Switch Stage moves relative to it.
-- Once both stages are stored, pressing Home Stage / Target Stage from a script does not overwrite them; they can only be stored again after the topology changes.
+- Each SubTool keeps one overall transform (Home → Target) plus which stage it is on. Moving the model does not change that transform, so turning it on Target drags Home along.
+- Once both stages are stored, pressing Home Stage / Target Stage does not overwrite them (by hand either; checked 2026-12-13).
+- S.Copy / S.Paste in Geometry copy that transform from another SubTool, and the pasted SubTool counts as on Home. "New Target" stores one transform on each of two temporary SubTools and pastes / switches twice.
 - Scripts cannot read which stage you are currently at. Only All To Home / All To Target can tell Home and Target apart, and they switch every SubTool that has stages.
   So the plugin first records each SubTool's position with its bounding box, and afterwards switches each SubTool that changed once more so that they return exactly to how they were.
 
